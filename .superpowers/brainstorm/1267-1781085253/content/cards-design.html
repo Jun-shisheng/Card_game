@@ -1,0 +1,107 @@
+<h2>卡牌系统设计</h2>
+<p class="subtitle">四类十种 · 公共牌库30张 · 手牌上限3 · 每回合限用1张</p>
+
+<div class="section">
+  <h3>第一类: 数值操控 (12张 / 40%)</h3>
+  <p class="subtitle">修改骰子结果。稳定、安全、高频。</p>
+  <div class="cards">
+    <div class="card">
+      <div class="card-body">
+        <h3>天光 +1</h3>
+        <p>自己的骰面<strong>+1</strong>。<br>时机：投骰后、暗置前。<br><span style="color:#aaa">例: 日位投4→攻=4+2+1=7</span></p>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-body">
+        <h3>月影 -1</h3>
+        <p>指定一名玩家<strong>骰面-1</strong>。<br>时机：投骰后、暗置前。<br><span style="color:#aaa">削弱你想攻击的目标或限制高骰面者</span></p>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-body">
+        <h3>重投</h3>
+        <p>自己的骰子<strong>重新投一次</strong>。<br>时机：投骰后、暗置前。<br><span style="color:#aaa">投了1的救星，也有概率更差</span></p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="section">
+  <h3>第二类: 规则破坏 (6张 / 20%)</h3>
+  <p class="subtitle">打破二进制攻防和黑暗锁。高风险、高回报。</p>
+  <div class="cards">
+    <div class="card">
+      <div class="card-body">
+        <h3>分身术</h3>
+        <p>将骰子点数<strong>拆分为攻和防</strong>两部分（各≥1，合计=骰面）。<br>时机：暗置阶段。<br><span style="color:#aaa">投6→攻4防2。打破"攻则防0"铁律。</span></p>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-body">
+        <h3>破暗</h3>
+        <p>本回合<strong>无视黑暗锁</strong>，黑暗≥2仍可选进攻。<br>时机：暗置阶段。<br><span style="color:#aaa">黑暗3时用这牌进攻——赌命一击，赢了翻盘输了全死。</span></p>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-body">
+        <h3>双星</h3>
+        <p>本回合同时攻击<strong>两个目标</strong>，攻值对半分（有余数给主要目标）。<br>时机：暗置阶段。<br><span style="color:#aaa">一石二鸟，光辉可能+2，但暴露在两个对手的反击下。</span></p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="section">
+  <h3>第三类: 黑暗管理 (6张 / 20%)</h3>
+  <p class="subtitle">操控黑暗值。救命或陷害。</p>
+  <div class="cards">
+    <div class="card">
+      <div class="card-body">
+        <h3>净化</h3>
+        <p>指定一名玩家<strong>黑暗值-1</strong>。<br>时机：暗置阶段。<br><span style="color:#aaa">救自己（解黑暗锁），或救对手（让他掉到0继续挨打）。</span></p>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-body">
+        <h3>暗流</h3>
+        <p>将自己的1点黑暗<strong>转移</strong>给另一名玩家。<br>时机：暗置阶段。<br><span style="color:#aaa">最恶毒的牌。把死亡倒计时转给别人。小心他下一回合跟你爆了。</span></p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="section">
+  <h3>第四类: 信息与诡计 (6张 / 20%)</h3>
+  <p class="subtitle">打破信息对称。心理战武器。</p>
+  <div class="cards">
+    <div class="card">
+      <div class="card-body">
+        <h3>窥天</h3>
+        <p>查看一名玩家的<strong>暗置选择</strong>（攻防状态，若攻则看目标）。<br>时机：暗置阶段结束时。<br><span style="color:#aaa">信息就是力量——知道后你可以调整自己的选择。</span></p>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-body">
+        <h3>星移</h3>
+        <p>揭晓后<strong>修改自己的攻击目标</strong>。<br>时机：揭晓后、结算前。<br><span style="color:#aaa">看到所有人的牌再改目标——最灵活的诡计。可以躲开防御转攻另一个。</span></p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="section">
+  <h3>卡牌分布总览</h3>
+  <table style="width:100%;border-collapse:collapse;font-size:0.9em">
+    <tr style="background:var(--surface)">
+      <th style="padding:8px;text-align:left">类别</th>
+      <th style="padding:8px;text-align:left">卡牌</th>
+      <th style="padding:8px;text-align:center">张数</th>
+      <th style="padding:8px;text-align:center">占比</th>
+    </tr>
+    <tr><td style="padding:8px">数值操控</td><td style="padding:8px">天光+1 / 月影-1 / 重投</td><td style="padding:8px;text-align:center">各4</td><td style="padding:8px;text-align:center">40%</td></tr>
+    <tr><td style="padding:8px">规则破坏</td><td style="padding:8px">分身术 / 破暗 / 双星</td><td style="padding:8px;text-align:center">各2</td><td style="padding:8px;text-align:center">20%</td></tr>
+    <tr><td style="padding:8px">黑暗管理</td><td style="padding:8px">净化 / 暗流</td><td style="padding:8px;text-align:center">各3</td><td style="padding:8px;text-align:center">20%</td></tr>
+    <tr><td style="padding:8px">信息诡计</td><td style="padding:8px">窥天 / 星移</td><td style="padding:8px;text-align:center">各3</td><td style="padding:8px;text-align:center">20%</td></tr>
+    <tr style="background:var(--surface)"><td style="padding:8px;font-weight:bold">总计</td><td style="padding:8px">10种</td><td style="padding:8px;text-align:center;font-weight:bold">30</td><td style="padding:8px;text-align:center">100%</td></tr>
+  </table>
+</div>

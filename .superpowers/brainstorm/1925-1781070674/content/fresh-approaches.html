@@ -1,0 +1,69 @@
+<h2>两套全新方案: 彻底跳出"竞速到终点"的框架</h2>
+<p class="subtitle">放弃棋盘路径，回到卡牌+骰子+博弈的本质</p>
+
+<div class="options" data-multiselect>
+  <div class="option" data-choice="g" onclick="toggleSelect(this)">
+    <div class="letter">G</div>
+    <div class="content">
+      <h3>共鸣与崩坏 · 频率博弈</h3>
+      <p>日/月/星各有自己的<strong>频率范围</strong>（日：1-6, 月：3-8, 星：5-10），骰子为10面骰。每回合三人<strong>同时暗选</strong>一个频率值（从手牌中选数字牌暗扣，或投骰暗藏）。<br><br>
+      揭示后结算：<br>
+      • <strong>双人共鸣</strong>（两人频率差≤1）→ 两人各得一个共鸣标记，第三人无事<br>
+      • <strong>三人共鸣</strong>（三人频率都差≤1）→ <strong>崩坏</strong>，全输计数器+1<br>
+      • <strong>无人共鸣</strong> → 频率最高者独得1分<br><br>
+      <strong>独赢</strong>：先攒够目标分。<br>
+      <strong>全输</strong>：崩坏计数器满3次。<br><br>
+      <strong>核心博弈</strong>：你永远在猜——找一个人配对共鸣（安全但让对方也得分），还是冒险争独赢高分？最精彩的是：你故意把频率调到接近两个人，诱导他们以为能跟你共鸣，然后最后时刻改牌让他们两人恰好触发崩坏。</p>
+    </div>
+  </div>
+  <div class="option" data-choice="h" onclick="toggleSelect(this)">
+    <div class="letter">H</div>
+    <div class="content">
+      <h3>献祭与继承 · 权力轮转</h3>
+      <p>每回合翻开一张<strong>事件牌</strong>（上面有一个数字，代表"天道值"）。三人用手中数字牌+骰子暗扣<strong>出价</strong>，同时揭示——总和最高者<strong>"得势"</strong>，获得事件牌的奖励（分数、特殊能力）。<br><br>
+      但关键机制是<strong>"因果链条"</strong>：<br>
+      • 得势者必须拿走事件牌，放在自己面前（这是"业力"）<br>
+      • 每个人面前的业力牌累计数字，超过阈值则<strong>业力反噬</strong>→ 该玩家出局前触发全输<br>
+      • 只有<strong>输掉一轮</strong>（出价不是最高）才能弃掉一张业力牌<br><br>
+      <strong>独赢</strong>：先攒够目标分数。<br>
+      <strong>全输</strong>：任何人业力值超限。<br><br>
+      <strong>核心博弈</strong>：赢是毒药。你必须有节奏地"输"来卸掉业力。但你不能一直输——因为别人在得分。最残酷的博弈：当对手业力快满时，你可以故意输给他，强迫他吞下最后一颗毒丸。</p>
+    </div>
+  </div>
+</div>
+
+<div class="section">
+  <h3>G vs H 对比</h3>
+  <table style="width:100%;border-collapse:collapse;font-size:0.9em">
+    <tr style="background:var(--surface)">
+      <th style="padding:8px;text-align:left"></th>
+      <th style="padding:8px;text-align:center">G. 共鸣与崩坏</th>
+      <th style="padding:8px;text-align:center">H. 献祭与继承</th>
+    </tr>
+    <tr>
+      <td style="padding:8px">博弈本质</td>
+      <td style="padding:8px;text-align:center">寻找临时盟友，同时避免三人撞车</td>
+      <td style="padding:8px;text-align:center">赢即危险，输即喘息，蓄意陷害</td>
+    </tr>
+    <tr>
+      <td style="padding:8px">快感来源</td>
+      <td style="padding:8px;text-align:center">精准猜中他人频率 / 诱导崩坏</td>
+      <td style="padding:8px;text-align:center">把必死的事件牌甩给对手</td>
+    </tr>
+    <tr>
+      <td style="padding:8px">三人互动</td>
+      <td style="padding:8px;text-align:center">两两配对快速切换，第三方伺机破坏</td>
+      <td style="padding:8px;text-align:center">强弱轮转，高潮在业力临界时的陷害</td>
+    </tr>
+    <tr>
+      <td style="padding:8px">像什么</td>
+      <td style="padding:8px;text-align:center">有点像"心理数字炸弹"</td>
+      <td style="padding:8px;text-align:center">有点像"烫手山芋"+"拍卖"</td>
+    </tr>
+    <tr>
+      <td style="padding:8px">开发复杂度</td>
+      <td style="padding:8px;text-align:center">低</td>
+      <td style="padding:8px;text-align:center">中</td>
+    </tr>
+  </table>
+</div>

@@ -1,0 +1,86 @@
+<h2>多人集火规则: 由小到大结算</h2>
+<p class="subtitle">防御值是"一次性护盾"——被最小攻击消耗后，后续攻击全部破防</p>
+
+<div class="mockup">
+  <div class="mockup-header">示例: 日攻3→星、月攻4→星，星防3</div>
+  <div class="mockup-body">
+
+    <div style="display:flex;gap:16px;align-items:center;justify-content:center;flex-wrap:wrap;margin-bottom:16px">
+      <div style="text-align:center">
+        <div style="background:#c41e3a;color:#fff;border-radius:50%;width:48px;height:48px;display:flex;align-items:center;justify-content:center;margin:0 auto;font-weight:bold">日</div>
+        <p style="margin:4px 0">攻 3 → 星</p>
+      </div>
+      <div style="text-align:center">
+        <div style="background:#2563eb;color:#fff;border-radius:50%;width:48px;height:48px;display:flex;align-items:center;justify-content:center;margin:0 auto;font-weight:bold">月</div>
+        <p style="margin:4px 0">攻 4 → 星</p>
+      </div>
+      <div style="text-align:center">
+        <div style="background:#9b6fd4;color:#fff;border-radius:50%;width:48px;height:48px;display:flex;align-items:center;justify-content:center;margin:0 auto;font-weight:bold">星</div>
+        <p style="margin:4px 0">防 3</p>
+      </div>
+    </div>
+
+    <table style="width:100%;border-collapse:collapse;font-size:0.9em">
+      <tr style="background:#1a3a1a">
+        <th style="padding:8px;text-align:center;color:#4ade80">正确: 小→大</th>
+        <th style="padding:8px;text-align:center;width:50px">1</th>
+        <th style="padding:8px;text-align:center;width:50px">2</th>
+        <th style="padding:8px;text-align:center;width:80px">结果</th>
+      </tr>
+      <tr>
+        <td style="padding:8px">日攻3 vs 星防3</td>
+        <td style="padding:8px;text-align:center;color:#4ade80">3 ≤ 3</td>
+        <td style="padding:8px;text-align:center">—</td>
+        <td style="padding:8px;text-align:center">格挡，防御消耗</td>
+      </tr>
+      <tr>
+        <td style="padding:8px">月攻4 vs 星防0(已耗尽)</td>
+        <td style="padding:8px;text-align:center">—</td>
+        <td style="padding:8px;text-align:center;color:#c41e3a">4 > 0</td>
+        <td style="padding:8px;text-align:center;background:#1a1a2e"><strong style="color:#9b6fd4">破防 → 黑暗+1</strong></td>
+      </tr>
+      <tr style="background:var(--surface)">
+        <td colspan="4" style="padding:8px;text-align:center;color:#4ade80;font-weight:bold">最终: 星黑暗+1 ✓</td>
+      </tr>
+    </table>
+
+    <div style="margin-top:16px;padding:12px;background:#2a1a1a;border-radius:8px">
+      <table style="width:100%;border-collapse:collapse;font-size:0.9em">
+        <tr style="background:#3a1a1a">
+          <th style="padding:8px;text-align:center;color:#ef4444">错误: 大→小</th>
+          <th style="padding:8px;text-align:center;width:50px">1</th>
+          <th style="padding:8px;text-align:center;width:50px">2</th>
+          <th style="padding:8px;text-align:center;width:80px">结果</th>
+        </tr>
+        <tr>
+          <td style="padding:8px">月攻4 vs 星防3</td>
+          <td style="padding:8px;text-align:center;color:#ef4444">4 > 3</td>
+          <td style="padding:8px;text-align:center">—</td>
+          <td style="padding:8px;text-align:center">破防 → 黑暗+1<br>防御消耗</td>
+        </tr>
+        <tr>
+          <td style="padding:8px">日攻3 vs 星防0(已耗尽)</td>
+          <td style="padding:8px;text-align:center">—</td>
+          <td style="padding:8px;text-align:center;color:#ef4444">3 > 0</td>
+          <td style="padding:8px;text-align:center">破防 → <strong>黑暗再+1</strong></td>
+        </tr>
+        <tr style="background:#3a1a1a">
+          <td colspan="4" style="padding:8px;text-align:center;color:#ef4444;font-weight:bold">最终: 星黑暗+2 ✗ (不合理)</td>
+        </tr>
+      </table>
+    </div>
+  </div>
+</div>
+
+<div class="section">
+  <h3>结算规则总结</h3>
+  <div style="background:var(--surface);border-radius:8px;padding:16px">
+    <ol style="margin:0;padding-left:20px;line-height:2">
+      <li>收集所有指向同一目标的攻击，<strong>按攻击值升序排列</strong></li>
+      <li>依次用防御值对抗：<strong>攻 ≤ 当前防 → 格挡，防值消耗</strong></li>
+      <li><strong>攻 > 当前防 → 破防，黑暗+1</strong></li>
+      <li>防御是一次性资源——被消耗后后续攻击全部穿透</li>
+      <li>若三人全攻（无人防御）→ 额外触发<strong>星辰无序</strong>（崩坏计数+1）</li>
+    </ol>
+  </div>
+</div>

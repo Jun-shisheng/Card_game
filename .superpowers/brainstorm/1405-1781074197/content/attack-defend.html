@@ -1,0 +1,95 @@
+<h2>攻防暗置 · 核心循环</h2>
+<p class="subtitle">骰子公开 → 分配暗置 → 同时揭晓</p>
+
+<div class="mockup">
+  <div class="mockup-header">每回合流程</div>
+  <div class="mockup-body">
+    <div style="display:flex;gap:12px;flex-wrap:wrap">
+      <div style="flex:1;min-width:100px;background:var(--surface);border-radius:8px;padding:12px;text-align:center">
+        <div class="label">1. 投骰</div>
+        <h4 style="margin:4px 0">三人各自投骰</h4>
+        <p style="font-size:0.85em;margin:0">结果公开，所有人可见<br>如：日=5, 月=3, 星=6</p>
+      </div>
+      <div style="flex:1;min-width:100px;background:var(--surface);border-radius:8px;padding:12px;text-align:center">
+        <div class="label">2. 暗置</div>
+        <h4 style="margin:4px 0">秘密分配</h4>
+        <p style="font-size:0.85em;margin:0">骰子全部分配到<strong>进攻</strong>或<strong>防御</strong><br>若进攻，需指定<strong>目标</strong>（日/月/星之一）<br>若防御，无目标</p>
+      </div>
+      <div style="flex:1;min-width:100px;background:var(--surface);border-radius:8px;padding:12px;text-align:center">
+        <div class="label">3. 揭晓</div>
+        <h4 style="margin:4px 0">同时翻开</h4>
+        <p style="font-size:0.85em;margin:0">揭示每个人的选择<br>结算攻防对抗<br>判定全输条件</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="section">
+  <h3>结算规则</h3>
+  <table style="width:100%;border-collapse:collapse;font-size:0.9em">
+    <tr style="background:var(--surface)">
+      <th style="padding:8px;text-align:left">场景</th>
+      <th style="padding:8px;text-align:center">结果</th>
+    </tr>
+    <tr>
+      <td style="padding:8px">A攻击B (值=5)，B选择防御 (值=3)</td>
+      <td style="padding:8px;text-align:center">5>3，<strong>A命中</strong>，B受到伤害</td>
+    </tr>
+    <tr>
+      <td style="padding:8px">A攻击B (值=5)，B选择防御 (值=6)</td>
+      <td style="padding:8px;text-align:center">5≤6，<strong>A被格挡</strong>，无事发生</td>
+    </tr>
+    <tr>
+      <td style="padding:8px">A攻击B (值=5)，B也选了进攻 (防=0)</td>
+      <td style="padding:8px;text-align:center"><strong>A绝对命中</strong>，B无防御</td>
+    </tr>
+    <tr>
+      <td style="padding:8px">A防御 (值=5)，但没人攻击A</td>
+      <td style="padding:8px;text-align:center"><strong>防御落空</strong>，浪费</td>
+    </tr>
+  </table>
+</div>
+
+<div class="section">
+  <h3>博弈张力从哪来</h3>
+  <div class="cards">
+    <div class="card">
+      <div class="card-body">
+        <h3>骰子大 ≠ 安全</h3>
+        <p>你投了6，很强——但你也必须猜：对手会不会因为看到你投了6而防御？那我该进攻还是防御？大骰子让你有攻击力但也让你成为靶子。</p>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-body">
+        <h3>小骰子的屈辱与智慧</h3>
+        <p>投了1很惨——但你也可以反逻辑：别人觉得你1必定防御，你偏进攻偷他一刀。或者你确实防御，但赌对了——别人6攻过来你1防住？规则上是防不住的——需要确认：<strong>小骰子防御是否应该弱势？</strong></p>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-body">
+        <h3>三人全攻 = 全输迫近</h3>
+        <p>如果三人都选择进攻（没人防御），触发<strong>"星辰无序"</strong>——崩坏计数器+1。满3次全输。<br><br>这意味着至少要有一个人"牺牲"去防御，但谁去？最接近胜利的人最不想防御——所以另两人有动机逼他防御。</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="section">
+  <h3>待确认的设计问题</h3>
+  <div style="background:var(--surface);border-radius:8px;padding:16px">
+    <p><strong>Q1: 伤害/分数如何累积？</strong><br>
+    方案a: 每次命中造成1点伤害，每人3点生命，先归零者出局→触发全输<br>
+    方案b: 每次命中加1分，先到目标分者独赢。无人有"生命值"。<br>
+    方案c: 每次命中造成伤害，但伤害是公开的"耻辱值"——最高者反而有翻盘机制</p>
+
+    <p><strong>Q2: 日/月/星差异化放在哪里？</strong><br>
+    方案a: 每局限一次的"专属技"（日：伤害+1 / 月：可改目标 / 星：可看一人暗置）<br>
+    方案b: 被动常驻（日攻+1 / 月防+1 / 星骰面±1）<br>
+    方案c: 每人可选不同"角色"，角色决定技能</p>
+
+    <p><strong>Q3: 防御落空是否有惩罚？</strong><br>
+    方案a: 无惩罚，只是浪费了骰子<br>
+    方案b: 落空有代价——比如防御者下次投骰-1<br>
+    方案c: 落空反而有微量补偿（"蓄力"）</p>
+  </div>
+</div>

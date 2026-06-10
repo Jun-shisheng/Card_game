@@ -1,0 +1,108 @@
+<h2>三套全新方案 + 一个混搭推荐</h2>
+<p class="subtitle">每套依然满足：全输/独赢 · 三人博弈 · 日/月/星各有特色</p>
+
+<div class="options" data-multiselect>
+  <div class="option" data-choice="d" onclick="toggleSelect(this)">
+    <div class="letter">D</div>
+    <div class="content">
+      <h3>星图拼筑 · 板块拼接</h3>
+      <p>中央有一张<strong>空白星图</strong>（网格棋盘），每人手上有拼块牌（星点、连线、星座碎片）。每回合投骰子决定可行动步数，然后打出拼块占据星图位置。拼块之间有相邻规则——日位拼块只能接在已有日块的东侧，月位接西侧，星位接北侧。<br><br>
+      <strong>独赢</strong>：先拼成自己星座完整图案的人。<br>
+      <strong>全输</strong>：星图出现"死锁"——三个人的拼块互相堵死无路可走。<br><br>
+      <strong>博弈点</strong>：你要扩建自己的星座还是卡别人的关键位置？星图是共享画布，每一步都是合作填图与恶意堵路的张力。</p>
+    </div>
+  </div>
+  <div class="option" data-choice="e" onclick="toggleSelect(this)">
+    <div class="letter">E</div>
+    <div class="content">
+      <h3>三体轨道 · 动量博弈</h3>
+      <p>日/月/星分别位于等边三角形的三个顶点。中央有一颗<strong>"能量核心"</strong>在三人之间公转，每回合投骰子决定核心移动方向和距离。核心靠近谁，谁就获得"光辉"（计分资源）。玩家可以出牌<strong>改变引力</strong>——拉核心向自己、推离别人、或制造轨道扰动。<br><br>
+      <strong>独赢</strong>：先积累到目标光辉值。<br>
+      <strong>全输</strong>：核心被拉扯到三角形外（三人引力互相抵消导致<strong>轨道崩塌</strong>）。<br><br>
+      <strong>博弈点</strong>：三体混沌——你永远无法精确预测核心下一回合在哪。拉得太猛大家一起崩。</p>
+    </div>
+  </div>
+  <div class="option" data-choice="f" onclick="toggleSelect(this)">
+    <div class="letter">F</div>
+    <div class="content">
+      <h3>天启示言 · 信息不对称</h3>
+      <p>每局有一个随机生成的<strong>"天启"条件</strong>（只有你知道自己的胜利条件，但不知道别人的）。每回合有人翻开一张<strong>预言牌</strong>揭示部分信息。玩家可以花资源<strong>撒谎</strong>——声称自己满足/不满足某条件，或<strong>验证</strong>——指定一名玩家必须诚实地回答一个Yes/No问题。<br><br>
+      <strong>独赢</strong>：先完成自己隐藏的天启条件。<br>
+      <strong>全输</strong>：任何人被逼到<strong>说谎三次</strong>（信任耗尽，星辰沉默）。<br><br>
+      <strong>博弈点</strong>：信息是武器也是毒药。你知道别人不知道的，别人也知道你不知道的。三方互相诈唬+试探。</p>
+    </div>
+  </div>
+  <div class="option" data-choice="hybrid" onclick="toggleSelect(this)">
+    <div class="letter">推</div>
+    <div class="content">
+      <h3>推荐混搭: 轨道+D · 引力星图</h3>
+      <p>取 E 的<strong>轨道核心</strong> + D 的<strong>星图拼接</strong>，融合为：<br><br>
+      方形星图棋盘，日/月/星三人分别从三个角落开始向中心拼接星座。一颗<strong>能量核心</strong>在星图上移动（骰子决定每回合位移）。当核心经过你刚放置的拼块时，该拼块被"激活"并产生连锁效应。<br><br>
+      <strong>独赢</strong>：第一个拼到星图中心的星座。<br>
+      <strong>全输</strong>：核心走到星图边缘（<strong>星辰坠落</strong>）——三人必须合力用拼块把核心围在内部。<br><br>
+      <strong>推荐理由</strong>：既有空间策略（拼图+卡位），又有不可预测的动量（核心移动），视觉表现力强（星图+光点），Phaser 实现难度适中。</p>
+    </div>
+  </div>
+</div>
+
+<div class="section">
+  <h3>五套方案横向对比</h3>
+  <table style="width:100%;border-collapse:collapse;font-size:0.85em">
+    <tr style="background:var(--surface)">
+      <th style="padding:8px;text-align:left"></th>
+      <th style="padding:8px;text-align:center">C. 命运池</th>
+      <th style="padding:8px;text-align:center">D. 星图拼筑</th>
+      <th style="padding:8px;text-align:center">E. 三体轨道</th>
+      <th style="padding:8px;text-align:center">F. 天启示言</th>
+      <th style="padding:8px;text-align:center">推. 引力星图</th>
+    </tr>
+    <tr>
+      <td style="padding:8px" class="label">核心道具</td>
+      <td style="padding:8px;text-align:center">卡牌+骰子</td>
+      <td style="padding:8px;text-align:center">拼块+棋盘</td>
+      <td style="padding:8px;text-align:center">卡牌+骰子</td>
+      <td style="padding:8px;text-align:center">卡牌+骰子</td>
+      <td style="padding:8px;text-align:center">拼块+棋盘+骰子</td>
+    </tr>
+    <tr>
+      <td style="padding:8px" class="label">核心博弈</td>
+      <td style="padding:8px;text-align:center">暗牌猜心</td>
+      <td style="padding:8px;text-align:center">空间卡位</td>
+      <td style="padding:8px;text-align:center">引力拉扯</td>
+      <td style="padding:8px;text-align:center">信息诈唬</td>
+      <td style="padding:8px;text-align:center">空间+引力</td>
+    </tr>
+    <tr>
+      <td style="padding:8px" class="label">全输条件</td>
+      <td style="padding:8px;text-align:center">禁忌牌组合</td>
+      <td style="padding:8px;text-align:center">星图死锁</td>
+      <td style="padding:8px;text-align:center">轨道崩塌</td>
+      <td style="padding:8px;text-align:center">信任耗尽</td>
+      <td style="padding:8px;text-align:center">核心坠边</td>
+    </tr>
+    <tr>
+      <td style="padding:8px" class="label">心理强度</td>
+      <td style="padding:8px;text-align:center">中</td>
+      <td style="padding:8px;text-align:center">中低</td>
+      <td style="padding:8px;text-align:center">中</td>
+      <td style="padding:8px;text-align:center">极高</td>
+      <td style="padding:8px;text-align:center">中</td>
+    </tr>
+    <tr>
+      <td style="padding:8px" class="label">视觉表现力</td>
+      <td style="padding:8px;text-align:center">中</td>
+      <td style="padding:8px;text-align:center">高</td>
+      <td style="padding:8px;text-align:center">高</td>
+      <td style="padding:8px;text-align:center">低</td>
+      <td style="padding:8px;text-align:center">很高</td>
+    </tr>
+    <tr>
+      <td style="padding:8px" class="label">开发复杂度</td>
+      <td style="padding:8px;text-align:center">中</td>
+      <td style="padding:8px;text-align:center">中</td>
+      <td style="padding:8px;text-align:center">中高</td>
+      <td style="padding:8px;text-align:center">中</td>
+      <td style="padding:8px;text-align:center">中高</td>
+    </tr>
+  </table>
+</div>

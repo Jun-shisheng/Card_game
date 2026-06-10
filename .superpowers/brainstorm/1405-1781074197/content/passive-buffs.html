@@ -1,0 +1,90 @@
+<h2>位阶被动 · 最终版</h2>
+<p class="subtitle">常驻修正，不消耗次数。简单但有策略深度。</p>
+
+<div style="display:flex;gap:16px;flex-wrap:wrap">
+  <div style="flex:1;min-width:150px;background:linear-gradient(135deg,#3a1a1a,#1a0a0a);border-radius:12px;padding:20px;text-align:center;border:2px solid #f59e0b">
+    <div style="font-size:3em">☀️</div>
+    <h3 style="color:#f59e0b;margin:8px 0">日</h3>
+    <div style="background:#1a1a1a;border-radius:8px;padding:12px;margin-top:8px">
+      <p style="margin:0">选择<strong style="color:#ef4444">进攻</strong>时</p>
+      <p style="font-size:2em;font-weight:bold;margin:8px 0;color:#f59e0b">骰面+2</p>
+      <p style="margin:0;font-size:0.85em;color:#aaa">D6 → 有效范围 3~8</p>
+    </div>
+    <p style="font-size:0.85em;color:#aaa;margin-top:8px">防御无加成。纯进攻型。</p>
+  </div>
+
+  <div style="flex:1;min-width:150px;background:linear-gradient(135deg,#1a1a3a,#0a0a1a);border-radius:12px;padding:20px;text-align:center;border:2px solid #60a5fa">
+    <div style="font-size:3em">🌙</div>
+    <h3 style="color:#60a5fa;margin:8px 0">月</h3>
+    <div style="background:#1a1a1a;border-radius:8px;padding:12px;margin-top:8px">
+      <p style="margin:0">选择<strong style="color:#4ade80">防御</strong>时</p>
+      <p style="font-size:2em;font-weight:bold;margin:8px 0;color:#60a5fa">骰面+2</p>
+      <p style="margin:0;font-size:0.85em;color:#aaa">D6 → 有效范围 3~8</p>
+    </div>
+    <p style="font-size:0.85em;color:#aaa;margin-top:8px">进攻无加成。纯防守型。</p>
+  </div>
+
+  <div style="flex:1;min-width:150px;background:linear-gradient(135deg,#2a1a3a,#1a0a2a);border-radius:12px;padding:20px;text-align:center;border:2px solid #c084fc">
+    <div style="font-size:3em">⭐</div>
+    <h3 style="color:#c084fc;margin:8px 0">星</h3>
+    <div style="background:#1a1a1a;border-radius:8px;padding:12px;margin-top:8px">
+      <p style="margin:0">无论选择<strong style="color:#ef4444">进攻</strong>还是<strong style="color:#4ade80">防御</strong></p>
+      <p style="font-size:2em;font-weight:bold;margin:8px 0;color:#c084fc">骰面+1</p>
+      <p style="margin:0;font-size:0.85em;color:#aaa">D6 → 有效范围 2~7</p>
+    </div>
+    <p style="font-size:0.85em;color:#aaa;margin-top:8px">全面但不过载。灵活型。</p>
+  </div>
+</div>
+
+<div class="section">
+  <h3>为什么这样平衡</h3>
+  <table style="width:100%;border-collapse:collapse;font-size:0.9em">
+    <tr style="background:var(--surface)">
+      <th style="padding:8px;text-align:left"></th>
+      <th style="padding:8px;text-align:center">日</th>
+      <th style="padding:8px;text-align:center">月</th>
+      <th style="padding:8px;text-align:center">星</th>
+    </tr>
+    <tr>
+      <td style="padding:8px">攻时有效值</td>
+      <td style="padding:8px;text-align:center;color:#f59e0b">D6+2 (3~8)</td>
+      <td style="padding:8px;text-align:center">D6 (1~6)</td>
+      <td style="padding:8px;text-align:center;color:#c084fc">D6+1 (2~7)</td>
+    </tr>
+    <tr>
+      <td style="padding:8px">防时有效值</td>
+      <td style="padding:8px;text-align:center">D6 (1~6)</td>
+      <td style="padding:8px;text-align:center;color:#60a5fa">D6+2 (3~8)</td>
+      <td style="padding:8px;text-align:center;color:#c084fc">D6+1 (2~7)</td>
+    </tr>
+    <tr>
+      <td style="padding:8px">风格</td>
+      <td style="padding:8px;text-align:center">攻强守弱</td>
+      <td style="padding:8px;text-align:center">守强攻弱</td>
+      <td style="padding:8px;text-align:center">攻守均衡</td>
+    </tr>
+  </table>
+</div>
+
+<div class="section">
+  <h3>设计进度汇总</h3>
+  <table style="width:100%;border-collapse:collapse;font-size:0.85em">
+    <tr style="background:#1a3a1a"><th style="padding:6px;text-align:left;color:#4ade80" colspan="2">已确定</th></tr>
+    <tr><td style="padding:4px 8px">核心循环</td><td style="padding:4px 8px">投骰 → 暗置攻/防 → 揭晓 → 小→大结算 → 黑暗/光辉</td></tr>
+    <tr><td style="padding:4px 8px">攻防规则</td><td style="padding:4px 8px">二进制，攻则防=0，防则攻=0</td></tr>
+    <tr><td style="padding:4px 8px">破防</td><td style="padding:4px 8px">攻>当前防 → 攻击者光辉+1，受害者黑暗+1</td></tr>
+    <tr><td style="padding:4px 8px">集火结算</td><td style="padding:4px 8px">升序排列，防值一次性消耗</td></tr>
+    <tr><td style="padding:4px 8px">独赢</td><td style="padding:4px 8px">光辉值先到7</td></tr>
+    <tr><td style="padding:4px 8px">全输</td><td style="padding:4px 8px">任一玩家黑暗值达到4</td></tr>
+    <tr><td style="padding:4px 8px">黑暗锁</td><td style="padding:4px 8px">黑暗≥2 强制只能选防御</td></tr>
+    <tr><td style="padding:4px 8px">三人全攻</td><td style="padding:4px 8px">触发星辰无序（具体效果待定）</td></tr>
+    <tr><td style="padding:4px 8px">骰子</td><td style="padding:4px 8px">初始均为D6，三人同时投骰动画</td></tr>
+    <tr><td style="padding:4px 8px">位阶被动</td><td style="padding:4px 8px">日攻+2 / 月防+2 / 星攻防各+1</td></tr>
+    <tr><td style="padding:4px 8px">卡牌</td><td style="padding:4px 8px">四类（数值/规则/黑暗/诡计），手牌制</td></tr>
+    <tr style="background:#3a2a1a"><th style="padding:6px;text-align:left;color:#f59e0b" colspan="2">待确定</th></tr>
+    <tr><td style="padding:4px 8px">卡牌具体清单</td><td style="padding:4px 8px">每类几种牌、数值、稀有度</td></tr>
+    <tr><td style="padding:4px 8px">星辰无序效果</td><td style="padding:4px 8px">三人全攻时的惩罚</td></tr>
+    <tr><td style="padding:4px 8px">角色系统</td><td style="padding:4px 8px">每个位是否有可选角色</td></tr>
+    <tr><td style="padding:4px 8px">手牌数量/抽牌</td><td style="padding:4px 8px">每回合抽几张、手牌上限</td></tr>
+  </table>
+</div>

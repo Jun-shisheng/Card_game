@@ -1,0 +1,93 @@
+<h2>三套全新方案: 完全跳出之前的框架</h2>
+<p class="subtitle">核心设计原则：简单核心循环 + 深层博弈 + 视觉辨识度高</p>
+
+<div class="options" data-multiselect>
+  <div class="option" data-choice="i" onclick="toggleSelect(this)">
+    <div class="letter">I</div>
+    <div class="content">
+      <h3>光池博弈 · 公地悲剧</h3>
+      <p>中央有一个<strong>"天光池"</strong>（初始20点），每回合三人同时暗选行动：<br><br>
+      • <strong>汲取</strong>：从池中拿取任意点数（暗扣）<br>
+      • <strong>灌注</strong>：向池中投入任意点数（暗扣）<br><br>
+      揭示后：若汲取总量 ≤ 池中存量 → 各得其所。若汲取总量 > 池中存量 → <strong>池子过载</strong>，所有人当回合颗粒无收，池子额外-3。<br><br>
+      <strong>独赢</strong>：先攒够15点个人光辉。<br>
+      <strong>全输</strong>：池子归零（星辰枯竭）。<br><br>
+      <strong>博弈</strong>：池子大时都想多捞——但大家都捞就崩。必须有"傻子"去灌注维持池子，但灌注等于给对手续命。最毒的是：你假装灌注但实际也在偷。</p>
+    </div>
+  </div>
+  <div class="option" data-choice="j" onclick="toggleSelect(this)">
+    <div class="letter">J</div>
+    <div class="content">
+      <h3>三色对决 · 序列博弈</h3>
+      <p>卡牌分三色：<strong>日(红)、月(蓝)、星(银)</strong>。数值1-9。<br><br>
+      每回合三人同时暗出一张牌。翻牌后按<strong>出牌数字从小到大</strong>依次执行效果：<br>
+      • 数字最小者先行动——可以<strong>调包</strong>（将自己的牌与场上任意一张交换）<br>
+      • 数字中间者——<strong>无事发生</strong><br>
+      • 数字最大者——<strong>得分</strong>（得分为三张牌中<strong>同色牌的数量</strong>）<br><br>
+      <strong>独赢</strong>：先攒够目标分。<br>
+      <strong>全输</strong>：连续3回合三人出牌颜色完全相同（<strong>星辰同轨→轨道共振→崩坏</strong>）。<br><br>
+      <strong>博弈</strong>：出大牌能得分但可能被小牌调包偷走。出小牌能调包但自己不得分。出中间牌安全但收益低。什么时候冒险出大牌？</p>
+    </div>
+  </div>
+  <div class="option" data-choice="k" onclick="toggleSelect(this)">
+    <div class="letter">K</div>
+    <div class="content">
+      <h3>天命骰局 · 顺逆抉择</h3>
+      <p>每回合翻一张<strong>"天象牌"</strong>（如"日盛"→红色骰面+2，"月缺"→蓝色骰面-1）。然后三人各自投骰（三色D6：红/蓝/银各2面）。<br><br>
+      投骰后每人决定：<br>
+      • <strong>顺应天命</strong>：骰子结果+天象修正 → 安全得分<br>
+      • <strong>逆天改命</strong>：无视天象，使用手牌修正骰子 → 可能大赚也可能大亏<br><br>
+      <strong>独赢</strong>：先攒够目标分。<br>
+      <strong>全输</strong>：三人同时选择"逆天改命"（<strong>天怒</strong>）。<br><br>
+      <strong>博弈</strong>：顺应很稳但慢，逆天快但危险——而且你永远不知道另两人是否也打算逆天。当没人敢逆天时，游戏沉闷；当大家都逆天时，天怒即至。</p>
+    </div>
+  </div>
+</div>
+
+<div class="section">
+  <h3>三套方案对比</h3>
+  <table style="width:100%;border-collapse:collapse;font-size:0.9em">
+    <tr style="background:var(--surface)">
+      <th style="padding:8px;text-align:left"></th>
+      <th style="padding:8px;text-align:center">I. 光池博弈</th>
+      <th style="padding:8px;text-align:center">J. 三色对决</th>
+      <th style="padding:8px;text-align:center">K. 天命骰局</th>
+    </tr>
+    <tr>
+      <td style="padding:8px" class="label">核心道具</td>
+      <td style="padding:8px;text-align:center">仅卡牌（数字牌）</td>
+      <td style="padding:8px;text-align:center">仅卡牌（三色数字牌）</td>
+      <td style="padding:8px;text-align:center">骰子为主 + 卡牌为辅</td>
+    </tr>
+    <tr>
+      <td style="padding:8px" class="label">博弈类型</td>
+      <td style="padding:8px;text-align:center">公地悲剧 / 囚徒困境</td>
+      <td style="padding:8px;text-align:center">出牌猜心 / 调包赌博</td>
+      <td style="padding:8px;text-align:center">Push Your Luck / 羊群效应</td>
+    </tr>
+    <tr>
+      <td style="padding:8px" class="label">核心紧张感</td>
+      <td style="padding:8px;text-align:center">"我要偷但别人也要偷"</td>
+      <td style="padding:8px;text-align:center">"我出大还是小？"</td>
+      <td style="padding:8px;text-align:center">"他们都逆天我顺就亏了"</td>
+    </tr>
+    <tr>
+      <td style="padding:8px" class="label">日/月/星差异化</td>
+      <td style="padding:8px;text-align:center">日偷双倍 / 月可窥视 / 星可反悔</td>
+      <td style="padding:8px;text-align:center">日大牌+1 / 月可弃重抽 / 星小牌算大牌</td>
+      <td style="padding:8px;text-align:center">日骰面+1 / 月可重投 / 星无视天象</td>
+    </tr>
+    <tr>
+      <td style="padding:8px" class="label">Balatro感</td>
+      <td style="padding:8px;text-align:center">低</td>
+      <td style="padding:8px;text-align:center">中（牌型构筑）</td>
+      <td style="padding:8px;text-align:center">中（风险回报）</td>
+    </tr>
+    <tr>
+      <td style="padding:8px" class="label">心理强度</td>
+      <td style="padding:8px;text-align:center">高</td>
+      <td style="padding:8px;text-align:center">很高</td>
+      <td style="padding:8px;text-align:center">中高</td>
+    </tr>
+  </table>
+</div>

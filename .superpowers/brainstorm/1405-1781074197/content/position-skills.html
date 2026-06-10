@@ -1,0 +1,86 @@
+<h2>日/月/星 · 位阶技能</h2>
+<p class="subtitle">初始骰子相同(D6)，差异来自专属技能。每技能每局限用1次</p>
+
+<div class="cards">
+  <div class="card" data-choice="sun" onclick="toggleSelect(this)">
+    <div class="card-body">
+      <h3 style="color:#f59e0b">日 · 烈阳</h3>
+      <p style="font-size:0.9em;color:#aaa">霸道、压制、正面碾压</p>
+      <div style="background:var(--surface);border-radius:6px;padding:10px;margin:8px 0">
+        <p><strong>灼烧</strong> — 攻击时发动，本回合攻击值+2<br><span style="color:#aaa;font-size:0.85em">时机：揭晓前暗置阶段</span></p>
+      </div>
+      <div style="background:var(--surface);border-radius:6px;padding:10px;margin:8px 0">
+        <p><strong>日冕</strong> — 防御时发动，格挡成功后反弹1点黑暗给攻击者<br><span style="color:#aaa;font-size:0.85em">时机：结算阶段</span></p>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" data-choice="moon" onclick="toggleSelect(this)">
+    <div class="card-body">
+      <h3 style="color:#60a5fa">月 · 暗影</h3>
+      <p style="font-size:0.9em;color:#aaa">诡计、信息、心理操控</p>
+      <div style="background:var(--surface);border-radius:6px;padding:10px;margin:8px 0">
+        <p><strong>窥月</strong> — 暗置阶段结束时发动，查看一名玩家的暗置选择<br><span style="color:#aaa;font-size:0.85em">知道他是攻是防、攻谁</span></p>
+      </div>
+      <div style="background:var(--surface);border-radius:6px;padding:10px;margin:8px 0">
+        <p><strong>月蚀</strong> — 揭晓后发动，本回合所有指向自己的攻击值-2<br><span style="color:#aaa;font-size:0.85em">时机：揭晓后、结算前</span></p>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" data-choice="star" onclick="toggleSelect(this)">
+    <div class="card-body">
+      <h3 style="color:#c084fc">星 · 天命</h3>
+      <p style="font-size:0.9em;color:#aaa">预知、操纵、修改命运</p>
+      <div style="background:var(--surface);border-radius:6px;padding:10px;margin:8px 0">
+        <p><strong>星移</strong> — 揭晓后发动，修改自己的攻击目标<br><span style="color:#aaa;font-size:0.85em">时机：揭晓后、结算前</span></p>
+      </div>
+      <div style="background:var(--surface);border-radius:6px;padding:10px;margin:8px 0">
+        <p><strong>陨星</strong> — 攻击时发动，若本回合破防，额外+1光辉<br><span style="color:#aaa;font-size:0.85em">但你的黑暗值也会+1（同归于尽的爆发）</span></p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="section">
+  <h3>设计意图</h3>
+  <table style="width:100%;border-collapse:collapse;font-size:0.9em">
+    <tr style="background:var(--surface)">
+      <th style="padding:8px;text-align:center">日</th>
+      <th style="padding:8px;text-align:center">月</th>
+      <th style="padding:8px;text-align:center">星</th>
+    </tr>
+    <tr>
+      <td style="padding:8px;vertical-align:top">
+        <strong>新手友好</strong>：数值简单粗暴，攻就加攻、防就反伤。不猜心，正面刚。<br><br>
+        适合"我就想砍人"的玩家
+      </td>
+      <td style="padding:8px;vertical-align:top">
+        <strong>信息优势</strong>：知道别人动向、削弱对自己的威胁。靠读心而非蛮力。<br><br>
+        适合"我想知道你在想什么"的玩家
+      </td>
+      <td style="padding:8px;vertical-align:top">
+        <strong>高风险操作</strong>：改目标制造意外，陨星爆分但自伤黑暗。<br><br>
+        适合"我赌大的"的玩家
+      </td>
+    </tr>
+  </table>
+</div>
+
+<div class="section">
+  <h3>技能平衡速查</h3>
+  <table style="width:100%;border-collapse:collapse;font-size:0.85em">
+    <tr style="background:var(--surface)">
+      <th style="padding:6px;text-align:left">技能</th>
+      <th style="padding:6px;text-align:center">次数</th>
+      <th style="padding:6px;text-align:center">时机</th>
+      <th style="padding:6px;text-align:left">效果</th>
+    </tr>
+    <tr><td style="padding:6px;color:#f59e0b">日·灼烧</td><td style="padding:6px;text-align:center">1</td><td style="padding:6px;text-align:center">暗置阶段</td><td style="padding:6px">本回合攻+2</td></tr>
+    <tr><td style="padding:6px;color:#f59e0b">日·日冕</td><td style="padding:6px;text-align:center">1</td><td style="padding:6px;text-align:center">结算阶段</td><td style="padding:6px">格挡成功 → 反伤攻击者黑暗+1</td></tr>
+    <tr><td style="padding:6px;color:#60a5fa">月·窥月</td><td style="padding:6px;text-align:center">1</td><td style="padding:6px;text-align:center">暗置后</td><td style="padding:6px">查看一名玩家暗置选择</td></tr>
+    <tr><td style="padding:6px;color:#60a5fa">月·月蚀</td><td style="padding:6px;text-align:center">1</td><td style="padding:6px;text-align:center">揭晓后</td><td style="padding:6px">所有指向自己的攻击值-2</td></tr>
+    <tr><td style="padding:6px;color:#c084fc">星·星移</td><td style="padding:6px;text-align:center">1</td><td style="padding:6px;text-align:center">揭晓后</td><td style="padding:6px">修改攻击目标</td></tr>
+    <tr><td style="padding:6px;color:#c084fc">星·陨星</td><td style="padding:6px;text-align:center">1</td><td style="padding:6px;text-align:center">暗置阶段</td><td style="padding:6px">破防后光辉+2，但自己黑暗+1</td></tr>
+  </table>
+</div>

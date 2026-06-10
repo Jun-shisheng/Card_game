@@ -1,0 +1,77 @@
+<h2>光辉值 + 骰子系统</h2>
+<p class="subtitle">一次破防 = 攻击者光辉+1，受害者黑暗+1。进攻是唯一涨分手段。</p>
+
+<div class="section">
+  <h3>骰子种类</h3>
+  <p class="subtitle">不同角色/位置使用不同骰子，天然不对称</p>
+  <div style="display:flex;gap:12px;flex-wrap:wrap">
+    <div style="flex:1;min-width:80px;background:var(--surface);border-radius:8px;padding:16px;text-align:center">
+      <div style="font-size:2em">🎲</div>
+      <h4>D6</h4>
+      <p style="font-size:0.85em">基础骰<br>值域 1-6<br>稳定中庸</p>
+    </div>
+    <div style="flex:1;min-width:80px;background:var(--surface);border-radius:8px;padding:16px;text-align:center">
+      <div style="font-size:2em">🎲</div>
+      <h4>D8</h4>
+      <p style="font-size:0.85em">进阶骰<br>值域 1-8<br>攻防上限更高</p>
+    </div>
+    <div style="flex:1;min-width:80px;background:var(--surface);border-radius:8px;padding:16px;text-align:center">
+      <div style="font-size:2em">🎲</div>
+      <h4>D12</h4>
+      <p style="font-size:0.85em">高阶骰<br>值域 1-12<br>方差大，高风险</p>
+    </div>
+    <div style="flex:1;min-width:80px;background:var(--surface);border-radius:8px;padding:16px;text-align:center">
+      <div style="font-size:2em">🎲</div>
+      <h4>特殊骰</h4>
+      <p style="font-size:0.85em">卡牌赋予<br>如"天启骰"<br>值域1-20但只能攻</p>
+    </div>
+  </div>
+</div>
+
+<div class="section">
+  <h3>推荐: 破防得分制</h3>
+  <div class="pros-cons">
+    <div class="pros"><h4>为什么破防得分</h4><ul>
+      <li>进攻 = 得分，简单直观</li>
+      <li>防御已经有好處（不涨黑暗）</li>
+      <li>每回合都是"分 vs 安全"的赌博</li>
+      <li>游戏自然向高潮加速</li>
+    </ul></div>
+    <div class="cons"><h4>不需要防御也得分的理由</h4><ul>
+      <li>防御得分 → 大家龟缩 → 游戏变闷</li>
+      <li>双轨得分 → 稀释进攻的意义</li>
+      <li>防御的收益是"活着"，已经够了</li>
+    </ul></div>
+  </div>
+</div>
+
+<div class="section">
+  <h3>动画: 三人同时投骰</h3>
+  <p class="subtitle">Phaser 实现: 三颗骰子在屏幕中央同排滚动</p>
+  <div style="background:var(--surface);border-radius:8px;padding:16px">
+    <div style="display:flex;gap:24px;justify-content:center;align-items:center;padding:24px 0">
+      <div style="text-align:center">
+        <div style="width:64px;height:64px;background:linear-gradient(135deg,#c41e3a,#8b0000);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.5em;font-weight:bold;color:#fff;box-shadow:0 0 20px rgba(196,30,58,0.5)">?</div>
+        <p style="margin-top:8px" class="label">日</p>
+      </div>
+      <div style="text-align:center">
+        <div style="width:64px;height:64px;background:linear-gradient(135deg,#2563eb,#1e3a5f);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.5em;font-weight:bold;color:#fff;box-shadow:0 0 20px rgba(37,99,235,0.5)">?</div>
+        <p style="margin-top:8px" class="label">月</p>
+      </div>
+      <div style="text-align:center">
+        <div style="width:64px;height:64px;background:linear-gradient(135deg,#9b6fd4,#4a2d7a);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.5em;font-weight:bold;color:#fff;box-shadow:0 0 20px rgba(155,111,212,0.5)">?</div>
+        <p style="margin-top:8px" class="label">星</p>
+      </div>
+    </div>
+    <p style="text-align:center;font-size:0.9em;color:#aaa">三颗骰子同时旋转 1.5 秒后依次停下（日→月→星），结果所有人可见</p>
+  </div>
+</div>
+
+<div class="section">
+  <h3>当前待确认</h3>
+  <div style="background:var(--surface);border-radius:8px;padding:16px;line-height:2">
+    <p>1. <strong>光辉目标分</strong>：先到几分独赢？建议 5-7 分（一局约10-15回合）</p>
+    <p>2. <strong>黑暗值上限</strong>：几格触发全输？建议 4 格</p>
+    <p>3. <strong>日/月/星差异化</strong>：每人固定D几骰子，还是有专属技能？</p>
+  </div>
+</div>

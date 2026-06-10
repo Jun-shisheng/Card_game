@@ -1,0 +1,76 @@
+<h2>攻防暗置 + 黑暗值系统</h2>
+<p class="subtitle">破防 → 积累黑暗 → 全员共担的倒计时</p>
+
+<div class="mockup">
+  <div class="mockup-header">结算链</div>
+  <div class="mockup-body">
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:center">
+      <div style="background:var(--surface);border-radius:8px;padding:12px;text-align:center">
+        <div class="label">攻击</div>
+        <p style="margin:4px 0;font-size:0.9em">A攻B</p>
+      </div>
+      <span style="font-size:1.5em">→</span>
+      <div style="background:var(--surface);border-radius:8px;padding:12px;text-align:center">
+        <div class="label">对抗</div>
+        <p style="margin:4px 0;font-size:0.9em">攻值 vs 防值</p>
+      </div>
+      <span style="font-size:1.5em">→</span>
+      <div style="background:var(--surface);border-radius:8px;padding:12px;text-align:center;border:2px solid #c41e3a">
+        <div class="label" style="color:#c41e3a">破防</div>
+        <p style="margin:4px 0;font-size:0.9em">攻 > 防</p>
+      </div>
+      <span style="font-size:1.5em">→</span>
+      <div style="background:#1a1a2e;border-radius:8px;padding:12px;text-align:center;border:2px solid #6b3fa0">
+        <div class="label" style="color:#9b6fd4">黑暗值+1</div>
+        <p style="margin:4px 0;font-size:0.85em;color:#ccc">被破防者累积</p>
+      </div>
+      <span style="font-size:1.5em">→</span>
+      <div style="background:#1a1a2e;border-radius:8px;padding:12px;text-align:center;border:2px solid #ff4444">
+        <div class="label" style="color:#ff4444">黑暗满 → 全输</div>
+        <p style="margin:4px 0;font-size:0.85em;color:#ccc">任一人达到阈值</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="section">
+  <h3>这意味着什么</h3>
+  <div class="cards">
+    <div class="card">
+      <div class="card-body">
+        <h3>每次攻击都是赌命</h3>
+        <p>你攻击B并破防了——B黑暗+1。如果B本来就黑了2格，你这一刀可能直接害死所有人。<br><br><strong>攻击不是免费的。每一刀都在给全员倒计时添柴。</strong></p>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-body">
+        <h3>黑暗者获得"人质护盾"</h3>
+        <p>如果你的黑暗值已经很高，别人<strong>不敢打你</strong>——打你就是赌全输。你可以利用这个"免死金牌"疯狂进攻，因为别人甚至不敢还手。<br><br>但黑暗者也是最危险的——你离全输最近，所有人都盯着你的黑暗条。</p>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-body">
+        <h3>防御不只是自保</h3>
+        <p>防御挡住了攻击 = 阻止了黑暗值增长 = 你在<strong>保护所有人</strong>。<br><br>一个愿意防御的玩家是在为全桌买单。但防御太多的人赢不了——你需要攻击才能得分。</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="section">
+  <h3>现在需要确认几个关键数字</h3>
+  <div style="background:var(--surface);border-radius:8px;padding:16px">
+    <p><strong>黑暗值上限设为多少？</strong><br>
+    方案a: 3格（节奏快，攻击2-3次就可能触发全输）<br>
+    方案b: 5格（缓冲大，博弈空间多）<br>
+    方案c: 每人不同上限（日5/月4/星3），不对称设计</p>
+
+    <p><strong>黑暗值能否降低？</strong><br>
+    方案a: 不可降，只能涨（简单粗暴，紧张感持续升温）<br>
+    方案b: 可通过"净化"行动降低（增加策略维度，但可能拖长游戏）</p>
+
+    <p><strong>独赢条件是什么？</strong><br>
+    方案a: 造成破防即可得分，先到N分独赢<br>
+    方案b: 不设个人得分——当黑暗值最高者被淘汰（触发全输前的最后一步）时，<strong>黑暗值最低者独赢</strong>（更像生存游戏）</p>
+  </div>
+</div>
