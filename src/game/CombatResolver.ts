@@ -10,9 +10,8 @@ export interface CombatResult {
   broke: boolean;
 }
 
-export function resolveCombat(state: GameStateData): CombatResult[] {
+export function computeCombatResults(state: GameStateData): CombatResult[] {
   const results: CombatResult[] = [];
-
   const attacksByTarget = new Map<Position, { from: Position; value: number }[]>();
 
   for (const p of state.players) {
@@ -52,6 +51,11 @@ export function resolveCombat(state: GameStateData): CombatResult[] {
     }
   }
 
+  return results;
+}
+
+export function resolveCombat(state: GameStateData): CombatResult[] {
+  const results = computeCombatResults(state);
   applyCombatResults(state, results);
   return results;
 }

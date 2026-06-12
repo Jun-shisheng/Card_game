@@ -1,7 +1,10 @@
 {
   "permissions": {
     "allow": [
-      "Bash(bash *)"
+      "Bash(bash *)",
+      "WebFetch(domain:phaser.io)",
+      "Skill(firecrawl-scrape)",
+      "Skill(firecrawl-scrape:*)"
     ]
   }
 }

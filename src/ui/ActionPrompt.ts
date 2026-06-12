@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { Position } from '../types';
 import { POSITION_NAMES } from '../constants';
+import { TAVERN } from '../theme/tavernLayout';
 
 export class ActionPrompt {
   private scene: Phaser.Scene;
@@ -9,8 +10,8 @@ export class ActionPrompt {
 
   constructor(scene: Phaser.Scene) {
     this.scene = scene;
-    this.container = scene.add.container(640, 640);
-    this.container.setDepth(20);
+    this.container = scene.add.container(TAVERN.actionBar.x - 180, TAVERN.actionBar.y);
+    this.container.setDepth(56);
     this.hide();
   }
 
@@ -19,22 +20,22 @@ export class ActionPrompt {
     this.container.removeAll(true);
     this.container.setVisible(true);
 
-    const bg = this.scene.add.rectangle(0, 0, 500, 60, 0x1a1a2e, 0.9)
+    const bg = this.scene.add.rectangle(0, 0, 560, 72, 0x1a1a2e, 0.92)
       .setStrokeStyle(1, 0xffffff, 0.2);
     this.container.add(bg);
 
-    const label = this.scene.add.text(0, -14, '选择行动', {
-      fontSize: '14px',
-      fontFamily: 'sans-serif',
+    const label = this.scene.add.text(0, -18, '选择行动', {
+      fontSize: '16px',
+      fontFamily: '"Noto Sans SC", sans-serif',
       color: '#aaaaaa',
     }).setOrigin(0.5);
     this.container.add(label);
 
     const positions: Position[] = ['sun', 'moon', 'star'];
     positions.forEach((pos, i) => {
-      const btn = this.scene.add.text(-150 + i * 150, 8, `攻 ${POSITION_NAMES[pos]}`, {
-        fontSize: '18px',
-        fontFamily: 'sans-serif',
+      const btn = this.scene.add.text(-170 + i * 170, 10, `攻 ${POSITION_NAMES[pos]}`, {
+        fontSize: '20px',
+        fontFamily: '"Noto Sans SC", sans-serif',
         color: '#ef4444',
         backgroundColor: '#2a1a1a',
         padding: { x: 12, y: 4 },
@@ -47,9 +48,9 @@ export class ActionPrompt {
       this.container.add(btn);
     });
 
-    const defendBtn = this.scene.add.text(0, 8, '防御', {
-      fontSize: '18px',
-      fontFamily: 'sans-serif',
+    const defendBtn = this.scene.add.text(0, 10, '防御', {
+      fontSize: '20px',
+      fontFamily: '"Noto Sans SC", sans-serif',
       color: '#4ade80',
       backgroundColor: '#1a2a1a',
       padding: { x: 12, y: 4 },
