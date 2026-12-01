@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f4f2ec">
+<title>日月星 · 三人骰牌游戏</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='12' fill='%23253d38'/%3E%3Ccircle cx='14' cy='20' r='6' fill='%23efeee4'/%3E%3Cpath d='M21 13a8 8 0 1 1 0 14 9 9 0 0 0 0-14Z' fill='%23efeee4'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="mast"><div class="mast-inner">
+  <div class="brand"><span id="seal" aria-hidden="true"></span><h1>日月星</h1></div>
+  <nav aria-label="牌桌菜单"><button type="button" id="rules">规则</button><button type="button" id="history">记录</button><button type="button" id="settings">设置</button><button type="button" id="sound" aria-pressed="false">音效关</button></nav>
+</div></header>
+<main class="shell">
+  <section class="table-panel" aria-label="日月星三人牌桌">
+    <div class="table-topline">
+      <div class="board-meta"><div class="round-tag" id="round"></div><span id="mode-name"></span></div>
+      <div class="phase-track" id="track" aria-label="回合进度"></div>
+    </div>
+    <div class="table-stage">
+      <div class="dice-tray"><div class="tray-surface">
+        <canvas id="tray-sky" aria-hidden="true"></canvas>
+        <i class="shooting-star" aria-hidden="true"></i>
+        <canvas id="dice-table" role="img" aria-label="三方共用的中央骰盘，落定点数也会显示在各自席位。"></canvas>
+      </div></div>
+      <div class="seats" id="seats" aria-label="玩家席位"></div>
+    </div>
+  </section>
+  <div class="below-table">
+    <section class="hand-panel"><div class="panel-heading"><div class="hand-heading"><h2 id="hand-title">你的手牌</h2><span id="hand-count"></span></div></div><div class="hand" id="hand"></div></section>
+    <section class="command-panel" aria-label="当前行动"><div class="command-meta"><span id="active-seat"></span></div><div class="command-body" id="command"></div></section>
+    <div class="table-note"><div class="tray-readout" id="tray-readout" aria-live="polite"></div><p class="win-rule">先得 <b>7</b> 光辉获胜。任一席达 <b>4</b> 黑暗，全员落败。</p></div>
+  </div>
+  <ol id="recent" hidden></ol>
+</main>
+<dialog class="sheet" id="dialog"><div class="sheet-inner"><div class="sheet-toolbar"><span class="eyebrow" id="dialog-kicker"></span><button type="button" aria-label="关闭" id="close">×</button></div><div id="dialog-content"></div></div></dialog>
+<script src="engine.js"></script><script src="art.js"></script><script src="night-sky.js"></script><script src="effects.js"></script><script src="vendor/cannon-es.js"></script><script src="dice-table.js"></script><script src="table.js"></script>
+</body></html>
