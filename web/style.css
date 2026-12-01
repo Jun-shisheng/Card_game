@@ -176,6 +176,7 @@ svg{display:block}
   .opponent-hand{top:calc(100% + 8px)}.opponent-hand i{height:17px;width:12px}.opponent-hand small{font-size:10px}
   .seat[data-place="near"]{grid-template-columns:29px auto auto;column-gap:5px;padding:3px 10px}.seat[data-place="near"] .seat-portrait{width:29px;height:29px}.seat[data-place="near"] .seat-name b{font-size:16px}.seat[data-place="near"] .seat-die{padding-left:8px}
   .below-table{grid-template-columns:1fr;grid-template-areas:"hand" "command" "note";gap:12px;padding:8px 0 0}
+  .below-table:has(.command-body:is([data-phase="ready"],[data-phase="rolling"],[data-phase="observe"],[data-phase="combat"],[data-phase="resolve"])){grid-template-areas:"command" "hand" "note"}
   .hand-heading h2,.table-note h2{font-size:15px}
   .command-panel{border-top:1px solid var(--rule);padding-top:8px}
   .table-note{border-top:1px solid var(--rule);padding:8px 0}.table-note h2{font-size:13px}.goal-list{display:flex;gap:6px 14px;flex-wrap:wrap;margin:5px 0}.goal{font-size:12px;gap:5px}.goal small{font-size:11px}
@@ -183,5 +184,11 @@ svg{display:block}
 }
 @media(max-width:550px){.mast nav button:not(#views) span{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}.mast nav button{min-width:32px}.player-preview .mast nav button{min-width:34px}.mast-inner,.shell{padding-inline:8px}}
 @media(max-width:355px){.seat:not([data-place="near"]){padding:4px;column-gap:3px}.seat-portrait{width:24px;height:24px}.seat-stats{gap:5px}}
+@media(max-width:480px) and (max-height:650px) and (orientation:portrait){
+  .mast-inner{height:46px}
+  .table-topline{padding-block:4px 5px;row-gap:2px}
+  .below-table{padding-top:4px}
+  .command-body[data-phase="observe"] .turn-field{grid-template-columns:auto minmax(0,1fr);align-items:center;gap:6px}
+}
 @media(max-height:480px) and (orientation:landscape){.tray-surface{height:clamp(228px,57svh,310px)}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition:none!important;scroll-behavior:auto!important}}
