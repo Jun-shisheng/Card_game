@@ -18,4 +18,5 @@ await writeFile(temp, html);
 await rename(temp, new URL('index.html', output));
 const compare = html.replace('<body>', '<body data-entry="compare">');
 await writeFile(new URL('players.html', output), compare);
-console.log('Built dist/index.html and dist/players.html');
+await writeFile(new URL('characters.html', output), html.replace('<body>', '<body data-entry="characters">'));
+console.log('Built dist/index.html, dist/players.html and dist/characters.html');

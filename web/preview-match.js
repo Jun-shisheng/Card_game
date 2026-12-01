@@ -15,8 +15,9 @@
     if (!condition) throw Object.assign(new Error(message), {status});
   }
 
-  function create(format = 'standard') {
-    let game = engine.create(Math.random, format);
+  function create(format = 'standard', lineup = null) {
+    const characters = lineup && {...lineup};
+    let game = engine.create(Math.random, format, characters);
     let stage, observer, plans, summary, dice, roll, log = [];
     let version = 0, throwId = 0;
     function note(lines) {
@@ -66,14 +67,26 @@
     function validatePlan(role, raw) {
       const p = game.players.find(seat => seat.role === role);
       if (stage === 'combat') {
+        requireThat(!raw.ability, '人物本领需在战术阶段暗置。', 400);
         requireThat(raw.action === 'defend' || raw.action === 'attack', '请选择进攻或防御。', 400);
-        if (raw.action === 'defend') return {action:'defend'};
         const options = engine.combatOptions(game, role);
+        requireThat(!options.mustAttack || raw.action === 'attack', '踏空已承诺进攻，请选择一名对手。', 400);
+        if (raw.action === 'defend') return {action:'defend'};
         requireThat(options.canAttack, '本轮只能防御。', 400);
         requireThat(options.double || (roles.includes(raw.target) && raw.target !== role), '请选择一名对手。', 400);
         if (options.split && raw.split != null)
           requireThat(Number.isInteger(raw.split) && raw.split >= 1 && raw.split < p.die, '攻防分配的点数无效。', 400);
         return {action:'attack', target:raw.target, split:raw.split};
+      }
+      if (raw.ability) {
+        requireThat(stage === 'strategy' && raw.ability === true && raw.card == null, '人物本领与战术牌只能选择一项。', 400);
+        const option = engine.abilityOptions(game, role);
+        requireThat(option.available, option.reason || '当前不能发动本领。', 400);
+        if (option.needsTarget) {
+          requireThat(roles.includes(raw.target) && raw.target !== role, '请选择另一席分杯。', 400);
+          return {ability:true, target:raw.target};
+        }
+        return {ability:true};
       }
       if (raw.card == null) return {card:null};
       const card = p.hand.find(c => c.id === raw.card);
@@ -128,7 +141,7 @@
           requireThat(stage === 'resolve', '请等待本轮结算。');
           requireThat(role === 'sun', '等日位开启下一轮。', 403);
           if (engine.result(game)) {
-            game = engine.create(Math.random, format);
+            game = engine.create(Math.random, format, characters);
             log = [];
           }
           newRound();
@@ -146,6 +159,19 @@
         const info = {role:p.role, light:p.light, dark:p.dark, die:p.die, handCount:p.hand.length, observeRerolls:p.observeRerolls};
         if (p.role === role) info.hand = p.hand.map(c => ({...c}));
         if (p.role === role || stage === 'resolve') Object.assign(info, {tactic:p.tactic, tacticTarget:p.tacticTarget});
+        if (p.character) {
+          info.character = p.character;
+          info.abilityUsed = p.abilityUsed;
+          if (p.role === role || stage === 'resolve') {
+            const ownPlan = stage === 'strategy' && plans[p.role];
+            info.abilityActive = Boolean(p.abilityActive || ownPlan?.ability);
+            info.abilityTarget = ownPlan?.ability ? ownPlan.target ?? null : p.abilityTarget;
+            info.roundStartDark = p.roundStartDark;
+          } else if (stage === 'combat' && p.tactic) {
+            // A hidden card and a hidden ability leave the same public card count until reveal.
+            info.handCount++;
+          }
+        }
         return info;
       });
       return {
@@ -153,6 +179,7 @@
         actor:stage === 'observe' ? roles[observer] : stage === 'ready' || stage === 'resolve' ? 'sun' : null,
         locked:Object.keys(plans), players, faces:Object.fromEntries(dice.map(d => [d.seat, d.value])),
         dice, roll, summary:[...summary], log:log.map(line => ({...line})),
+        scoreChanges:stage === 'resolve' ? Object.fromEntries(roles.map(r => [r,{...game.scoreChanges[r]}])) : {},
         lastHits:game.lastHits.map(hit => ({...hit})), result:engine.result(game)
       };
     }

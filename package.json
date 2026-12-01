@@ -6,7 +6,7 @@
     "dev": "node scripts/serve.mjs",
     "build": "node scripts/build.mjs",
     "preview": "node scripts/serve.mjs --dist",
-    "test": "node --test tests/engine.cjs tests/physics.cjs tests/preview.cjs",
+    "test": "node --test tests/*.cjs",
     "prototype": "vite --open /prototype.html"
   },
   "dependencies": {

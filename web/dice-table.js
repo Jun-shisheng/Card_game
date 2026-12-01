@@ -21,9 +21,9 @@
   }
   const names = {sun:'日',moon:'月',star:'星'};
   const materials = {
-    sun:  ['#deaa90','#c38b74','#a46d59','#49332d','#6b483b'],
-    moon: ['#c1d7df','#9bb8c6','#7895a5','#2d404c','#485d67'],
-    star: ['#c4b5d1','#ab99b8','#8d7b9d','#45374c','#5e4e67']
+    sun:  ['#e8b87d','#cd995d','#ab7946','#493326','#6d4c34'],
+    moon: ['#d4e3e5','#a4bfc8','#7c9da7','#2a414b','#445c66'],
+    star: ['#cfbfdd','#ac96bb','#90759f','#43344c','#5e4967']
   };
   const V = (x,y,z) => new C.Vec3(x,y,z);
   const faces = [
@@ -129,7 +129,10 @@
       if(time-(lastImpact.get(key)??-1)<.062)return;
       lastImpact.set(key,time);
       const offset=event.contact.bi===self?event.contact.ri:event.contact.rj;
+      const sign=(event.contact.bi===self?1:-1)*(other.seat?1:-1);
+      const n=event.contact.ni;
       events.push({kind,speed,time,seats:other.seat?[self.seat,other.seat]:[self.seat],
+        normal:{x:n.x*sign,y:n.y*sign,z:n.z*sign},
         x:self.position.x+offset.x,y:self.position.y+offset.y,z:self.position.z+offset.z});
     }
     function body(seat,retained=false) {
@@ -268,6 +271,37 @@
   for(const a of SIGNS)for(const b of SIGNS)for(const c of SIGNS) {
     shells.push({n:V(a,b,c).unit(),verts:[V(a,b*bevel,c*bevel),V(a*bevel,b,c*bevel),V(a*bevel,b*bevel,c)]});
   }
+  // The six faces and twenty bevels share the same twenty-four physical corners.
+  const meshVertices=[],vertexLookup=new Map();
+  function vertexIndex(v){
+    const key=[v.x,v.y,v.z].join(',');
+    if(!vertexLookup.has(key)){
+      vertexLookup.set(key,meshVertices.length);
+      meshVertices.push(v.scale(HALF));
+    }
+    return vertexLookup.get(key);
+  }
+  function corners(face,reach){
+    return [[-1,-1],[1,-1],[1,1],[-1,1]].map(([u,v])=>
+      face.n.vadd(face.u.scale(u*reach)).vadd(face.v.scale(v*reach)));
+  }
+  for(const shell of shells)shell.indices=shell.verts.map(vertexIndex);
+  for(const face of faces){
+    face.indices=corners(face,bevel).map(vertexIndex);
+    face.footprint=corners(face,.95).map(v=>v.scale(HALF));
+    face.ghost=corners(face,.94).map(v=>v.scale(HALF));
+  }
+  // Composite diffuse and specular once per facet, in the same sRGB space as Canvas.
+  const bevelColors=Object.fromEntries(roles.map(role=>{
+    const rgb=hex=>[1,3,5].map(offset=>parseInt(hex.slice(offset,offset+2),16));
+    const dark=rgb(materials[role][2]),light=rgb(materials[role][0]),gloss=[255,250,233];
+    const colors=Array.from({length:32*32},(_,index)=>{
+      const diffuse=(index>>5)/31*.90,shine=(index%32)/31;
+      const channels=dark.map((base,i)=>Math.round((base+(light[i]-base)*diffuse)*(1-shine)+gloss[i]*shine));
+      return 'rgb('+channels.join(',')+')';
+    });
+    return [role,colors];
+  }));
   const pips=[[],[[0,0]],[[-1,-1],[1,1]],[[-1,-1],[0,0],[1,1]],[[-1,-1],[1,-1],[-1,1],[1,1]],
     [[-1,-1],[1,-1],[0,0],[-1,1],[1,1]],[[-1,-1],[1,-1],[-1,0],[1,0],[-1,1],[1,1]]];
   const textures=new Map();
@@ -307,6 +341,18 @@
     star:{tint:'#cf76ff',core:'#ffe6ff',rgb:'190,84,255'}
   };
   const glowTiles=new Map();
+  let shadowTile;
+  function softShadow(){
+    if(shadowTile)return shadowTile;
+    const tile=document.createElement('canvas');tile.width=tile.height=128;
+    const g=tile.getContext('2d');
+    const grad=g.createRadialGradient(64,64,0,64,64,64);
+    grad.addColorStop(0,'rgba(0,4,9,.68)');
+    grad.addColorStop(.48,'rgba(0,4,8,.37)');
+    grad.addColorStop(1,'rgba(0,4,8,0)');
+    g.fillStyle=grad;g.fillRect(0,0,128,128);
+    shadowTile=tile;return tile;
+  }
   const keyLight=V(-.66,.77,-.18).unit();
   const trailCorners=SIGNS.flatMap(x=>SIGNS.flatMap(y=>SIGNS.map(z=>V(x,y,z).scale(HALF*.94))));
   function makeShow(frames,result,previous) {
@@ -324,7 +370,10 @@
       const other=e.kind==='dice'?frames[index].find(d=>d.seat===e.seats[1]):null;
       let nx=other?other.x-die.x:die.x-before.x;
       let nz=other?other.z-die.z:die.z-before.z;
-      if(e.kind==='wall'){
+      // Older recorded matches have contact points but no solver normal.
+      if(e.normal && e.kind!=='floor' && Math.hypot(e.normal.x,e.normal.z)>.06){
+        nx=e.normal.x;nz=e.normal.z;
+      }else if(e.kind==='wall'){
         const xWall=Math.abs(Math.abs(e.x)-W)<Math.abs(Math.abs(e.z)-D);
         nx=xWall?-Math.sign(e.x):0;nz=xWall?0:-Math.sign(e.z);
       }
@@ -430,21 +479,64 @@
         g.strokeStyle=color;g.lineWidth=thickness;g.stroke();
       }
       const unit=viewUnit();
-      // Dark glass transmits the starfield. Cast a shadow from the rim only so the
-      // transparent centre preserves the galaxy already painted behind the tray.
-      g.save();g.shadowColor='rgba(0,4,14,.82)';g.shadowBlur=unit*.20*density;g.shadowOffsetY=unit*.09*density;
-      polygon(foot,null,'rgba(17,26,39,.85)',unit*.065);g.restore();
-      const glass=g.createLinearGradient(floor[0].x,floor[0].y,floor[2].x,floor[2].y);
-      glass.addColorStop(0,'rgba(33,61,84,.65)');glass.addColorStop(.44,'rgba(21,46,67,.46)');
-      glass.addColorStop(1,'rgba(12,29,47,.64)');polygon(floor,glass);
+      const at=(x,z)=>project({x,y:.006,z});
+      g.save();g.shadowColor='rgba(0,4,10,.78)';g.shadowBlur=unit*.37*density;g.shadowOffsetY=unit*.18*density;
+      polygon(foot,'#101c23');g.restore();
+      const light=at(-1.62,-1.25);
+      const felt=g.createRadialGradient(light.x,light.y,0,light.x,light.y,unit*8.2);
+      felt.addColorStop(0,'#294a50');felt.addColorStop(.47,'#1e3d44');felt.addColorStop(1,'#11292f');
+      polygon(floor,felt);
+      // The nap and inlay share the die's world plane; all of this is baked once per view.
+      g.save();g.clip();
+      const grain=seedRandom(3462);
+      g.strokeStyle='rgba(196,215,194,.14)';g.lineWidth=Math.max(.42,unit*.009);g.beginPath();
+      for(let i=0;i<2200;i++){
+        const x=(grain()*2-1)*W,z=(grain()*2-1)*D;
+        const p=at(x,z),q=at(x+.006+grain()*.019,z-.011);
+        g.moveTo(p.x,p.y);g.lineTo(q.x,q.y);
+      }
+      g.stroke();
+      const ring=(r,a,b,color,thickness)=>{
+        g.strokeStyle=color;g.lineWidth=thickness;g.beginPath();
+        const count=Math.ceil((b-a)*22);
+        for(let k=0;k<=count;k++){
+          const t=a+(b-a)*k/count,p=at(Math.cos(t)*r,Math.sin(t)*r);
+          if(k)g.lineTo(p.x,p.y);else g.moveTo(p.x,p.y);
+        }
+        g.stroke();
+      };
+      const fine=Math.max(.55,unit*.012), radial=(r,a)=>at(Math.cos(a)*r,Math.sin(a)*r);
+      const inlay='rgba(204,180,124,.53)', ghost='rgba(175,186,157,.24)';
+      polygon(squareCorners(-.23,.006),null,'rgba(197,178,130,.40)',fine);
+      ring(2.76,0,TAU,inlay,fine);
+      ring(2.67,0,TAU,ghost,fine);
+      for(let i=0;i<72;i++){
+        const a=TAU*i/72;
+        const tick=i%6===0?.19:i%3===0?.11:.064;
+        segment(radial(2.67,a),radial(2.67-tick,a),i%6===0?inlay:ghost,fine);
+      }
+      // Three index marks register the fixed sun, moon and star chairs.
+      for(let i=0;i<3;i++){
+        const a=Math.PI/2+i*TAU/3;
+        polygon([radial(2.94,a),radial(2.8,a-.024),radial(2.8,a+.024)],'#ae9a6c');
+      }
+      const emblem=.47;
+      ring(emblem,0,TAU,ghost,fine);
+      for(let i=0;i<8;i++){
+        const a=i*TAU/8,r=i%2?.28:.60;
+        polygon([radial(r,a),radial(.105,a-.60),at(0,0)],'rgba(194,168,112,.39)');
+        polygon([radial(r,a),at(0,0),radial(.105,a+.60)],null,'rgba(195,180,137,.29)',fine*.8);
+      }
+      g.restore();
       for(let side=0;side<4;side++){
         const next=(side+1)%4;
-        polygon([outer[side],outer[next],foot[next],foot[side]],['#283444','#283646','#182532','#243647'][side]);
-        polygon([inside[side],inside[next],floor[next],floor[side]],['#263747','#172736','#172736','#364957'][side]);
+        polygon([outer[side],outer[next],foot[next],foot[side]],['#3c392e','#393629','#292b24','#444539'][side]);
+        polygon([inside[side],inside[next],floor[next],floor[side]],['#48432c','#252d27','#26302a','#565444'][side]);
         const alloy=g.createLinearGradient(outer[side].x,outer[side].y,outer[next].x,outer[next].y);
-        alloy.addColorStop(0,'#a09e92');alloy.addColorStop(.18,'#526270');alloy.addColorStop(.74,'#445565');alloy.addColorStop(1,'#8a918e');
+        alloy.addColorStop(0,'#aa9567');alloy.addColorStop(.15,'#756851');alloy.addColorStop(.53,'#948363');
+        alloy.addColorStop(.75,'#686153');alloy.addColorStop(1,'#bbab87');
         polygon([outer[side],outer[next],inside[next],inside[side]],alloy);
-        segment(outer[side],outer[next],'rgba(204,220,221,.61)',Math.max(.6,unit*.014));
+        segment(outer[side],outer[next],'rgba(219,205,174,.75)',Math.max(.6,unit*.017));
         segment(inside[side],inside[next],'rgba(232,218,179,.76)',Math.max(.65,unit*.018));
       }
       for(const side of [0,1,2,3]){
@@ -486,51 +578,46 @@
     }
     function groundMark(d) {
       const p=project({x:d.x+.40*d.y,y:.004,z:d.z+.29*d.y});
-      const q=Q(d.q),altitude=Math.max(0,d.y-HALF),radius=p.scale*(HALF*2.05+altitude*.24);
-      ctx.save();ctx.translate(p.x,p.y);ctx.scale(1,up);
-      const grad=ctx.createRadialGradient(0,0,0,0,0,radius);
-      const density=1/(1+altitude*.65);
-      grad.addColorStop(0,'rgba(0,4,9,'+(.68*density)+')');
-      grad.addColorStop(.48,'rgba(0,4,8,'+(.37*density)+')');grad.addColorStop(1,'rgba(0,4,8,0)');
-      ctx.fillStyle=grad;ctx.fillRect(-radius,-radius,radius*2,radius*2);ctx.restore();
+      const altitude=Math.max(0,d.y-HALF),radius=p.scale*(HALF*2.05+altitude*.24);
+      ctx.globalAlpha=1/(1+altitude*.65);
+      ctx.drawImage(softShadow(),p.x-radius,p.y-radius*up,radius*2,radius*2*up);
+      ctx.globalAlpha=1;
       if(altitude>HALF*1.2)return;
-      const floorLight=V(-.40,1,-.29);
+      const q=Q(d.q),contact=(1-altitude/(HALF*1.2))**2;
       ctx.save();ctx.beginPath();
       for(const face of faces){
-        if(q.vmult(face.n).dot(floorLight)<=0)continue;
+        const n=q.vmult(face.n);
+        if(n.y-.40*n.x-.29*n.z<=0)continue;
         // A rocking die casts a different footprint on every frame.
-        const corners=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([u,v])=>{
-          const a=q.vmult(face.n.vadd(face.u.scale(u*.95)).vadd(face.v.scale(v*.95))).scale(HALF);
+        const corners=face.footprint.map(v=>{
+          const a=q.vmult(v);
           return project({x:d.x+a.x+.40*(d.y+a.y),y:.006,z:d.z+a.z+.29*(d.y+a.y)});
         });
         corners.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.closePath();
       }
-      const contact=(1-altitude/(HALF*1.2))**2;
-      ctx.fillStyle='rgba(1,5,9,'+(.22*contact)+')';
-      ctx.shadowColor='rgba(1,5,9,'+(.48*contact)+')';ctx.shadowBlur=p.scale*(.08+.28*altitude);
+      // The soft penumbra is already present; only the tight, rotating contact print remains.
+      ctx.fillStyle='rgba(1,5,9,'+(.31*contact)+')';
       ctx.fill();ctx.restore();
     }
     function drawOne(d) {
       const q=Q(d.q),cols=materials[d.seat],center=V(d.x,d.y,d.z);
-      const localPoint=v=>project(q.vmult(v).scale(HALF).vadd(center));
+      const vertices=meshVertices.map(v=>project(q.vmult(v).vadd(center)));
       const camera=cameraPoint.vsub(center).unit();
       const halfVector=camera.vadd(keyLight).unit();
       for(const facet of shells) {
         const n=q.vmult(facet.n);
         if(n.dot(camera)<=.005)continue;
-        path(facet.verts.map(localPoint));
-        ctx.fillStyle=cols[2];ctx.fill();
+        path(facet.indices.map(i=>vertices[i]));
         const lit=clamp((-.42*n.x+.79*n.y+.43*n.z+1)*.5,0,1);
-        ctx.globalAlpha=lit*.90;ctx.fillStyle=cols[0];ctx.fill();ctx.globalAlpha=1;
         const spec=Math.max(0,n.dot(halfVector));
-        if(spec>.62){ctx.fillStyle='rgba(255,250,233,'+(.97*spec**10)+')';ctx.fill();}
+        const shine=spec>.62?.97*spec**10:0;
+        ctx.fillStyle=bevelColors[d.seat][Math.round(lit*31)*32+Math.round(shine*31)];ctx.fill();
       }
-      const actual=upper(q).p;
+      const actual=d.override!==undefined?upper(q).p:0;
       for(const face of faces) {
         const normal=q.vmult(face.n);
         if(normal.dot(camera)<=.005)continue;
-        const verts=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([x,y])=>localPoint(
-          face.n.vadd(face.u.scale(x*bevel)).vadd(face.v.scale(y*bevel))));
+        const verts=face.indices.map(i=>vertices[i]);
         const [a,b,,c]=verts;
         path(verts);ctx.fillStyle=cols[1];ctx.fill();ctx.save();ctx.clip();
         // Tangent projection of this small face on the perspective camera plane.
@@ -612,8 +699,7 @@
           const camera=cameraPoint.vsub(center);
           for(const face of faces){
             if(q.vmult(face.n).dot(camera)<=0)continue;
-            path([[-1,-1],[1,-1],[1,1],[-1,1]].map(([u,v])=>
-              project(q.vmult(face.n.vadd(face.u.scale(u*.94)).vadd(face.v.scale(v*.94))).scale(HALF).vadd(center))));
+            path(face.ghost.map(v=>project(q.vmult(v).vadd(center))));
             ctx.fill();
           }
         }
@@ -650,9 +736,13 @@
         if(e.kind!=='floor'&&age<.072&&energy>.22){
           const flash=(1-age/.072)**2;
           const reach=p.scale*(.13+.28*energy)*(hit.major?1.35:1);
-          const normal=project({x:e.x+hit.nx,y:e.y,z:e.z+hit.nz});
+          const n=e.normal??{x:hit.nx,y:0,z:hit.nz};
+          const normal=project({x:e.x+n.x,y:e.y+n.y,z:e.z+n.z});
           ctx.save();ctx.translate(p.x,p.y);ctx.rotate(Math.atan2(normal.y-p.y,normal.x-p.x)+Math.PI/2);
-          glow(0,0,reach*1.4,reach*.72,seat,flash*.78);
+          if(e.kind==='dice'){
+            glow(0,reach*.28,reach*1.34,reach*.67,e.seats[0],flash*.82);
+            glow(0,-reach*.28,reach*1.34,reach*.67,e.seats[1],flash*.82);
+          }else glow(0,0,reach*1.4,reach*.72,seat,flash*.78);
           ctx.fillStyle='#fff7df';ctx.globalAlpha=flash*(.55+.43*energy);
           ctx.beginPath();ctx.moveTo(-reach,0);ctx.lineTo(0,-reach*.15);
           ctx.lineTo(reach,0);ctx.lineTo(0,reach*.15);ctx.closePath();ctx.fill();ctx.restore();
@@ -673,10 +763,10 @@
         if(hit.major&&energy>.40){
           const r=.19+(1-(1-q)**2)*1.38;
           const orientation=Math.atan2(hit.nz,hit.nx);
-          ctx.strokeStyle=emission[seat].core;
           ctx.globalAlpha=.63*fade*energy;ctx.lineWidth=Math.max(.7,soil.scale*.031*(1-q));
           // A broken reflection spreads across the felt on either side of the contact.
           for(const side of [0,Math.PI]){
+            ctx.strokeStyle=emission[e.seats[side===0?1:0]].core;
             ctx.beginPath();
             for(let j=0;j<=12;j++){
               const angle=orientation+side+(j/12-.5)*1.93;
@@ -840,6 +930,16 @@
     updateLabel();render(rest);
   }
   function reset(){cancel();rest=[];lastThrow=null;finalMarks=[];updateLabel();render(rest);}
+  function showReady() {
+    // Display pieces on the felt before the cast. They have no scored faces or physics state.
+    if(playback||rest.length)return;
+    const showcase=[
+      {seat:seats.near,x:.13,z:.78,face:5,yaw:-.23},
+      {seat:seats.left,x:-1.06,z:-.48,face:2,yaw:.31},
+      {seat:seats.right,x:1.03,z:-.68,face:3,yaw:-.43}
+    ];
+    render(showcase.map(d=>({...d,y:HALF,q:arr(poseFor(d.face,d.yaw))})));
+  }
   function restore(dice){
     cancel();
     rest=cleanEntries(dice).map(d=>({...d,q:[...d.q]}));
@@ -941,5 +1041,5 @@
       tick(performance.now());
     });
   }
-  return Object.freeze({attach,setViews,setViewer,throwDice,recordThrow,playRecorded,restore,setSeats,set,read,remove,reset,simulate,get lastThrow(){return lastThrow;}});
+  return Object.freeze({attach,setViews,setViewer,throwDice,recordThrow,playRecorded,restore,setSeats,set,read,remove,reset,showReady,simulate,get lastThrow(){return lastThrow;}});
 });

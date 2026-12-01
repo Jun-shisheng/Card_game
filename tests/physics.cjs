@@ -132,6 +132,22 @@ test('personal pages replay one recorded table and can restore an overturned die
   tray.reset();tray.setViewer(null);
 });
 
+test('impact highlights point along the contact normal on all three kinds of surface', () => {
+  const recording=tray.recordThrow(openingDice,{seed:17});
+  const kinds=new Set();
+  for(const hit of recording.events){
+    const {x,y,z}=hit.normal;
+    assert.ok(Math.abs(Math.hypot(x,y,z)-1)<1e-6);
+    const frame=recording.frames[Math.min(recording.frames.length-1,Math.round(hit.time*60))];
+    const first=frame.find(d=>d.seat===hit.seats[0]);
+    const from=hit.kind==='dice'?first:hit;
+    const to=hit.kind==='dice'?frame.find(d=>d.seat===hit.seats[1]):first;
+    assert.ok((to.x-from.x)*x+(to.y-from.y)*y+(to.z-from.z)*z>0,hit.kind+' normal reversed');
+    kinds.add(hit.kind);
+  }
+  assert.deepEqual([...kinds].sort(),['dice','floor','wall']);
+});
+
 test('each seat varies its launch speed, elevation and spin across independent throws', () => {
   const samples=new Map(engine.roles.map(seat=>[seat,[]]));
   const contactSequences=new Set();

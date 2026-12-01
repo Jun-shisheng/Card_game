@@ -150,16 +150,16 @@
       note(138*pitch,.10,.003,hard*.78,'sine',81*pitch,pan*.66);
   }
   const flipping = new WeakMap();
-  function flip(el, reveal) {
+  function flip(el, reveal, faceDown = false) {
     if (typeof reveal !== 'function') reveal = () => {};
     if (el && flipping.has(el)) flipping.get(el).cancel();
     sound('card');
     if (!el || quiet()) { reveal(); return Promise.resolve(); }
     const rect = el.getBoundingClientRect();
+    if (!rect.width || !rect.height || rect.bottom <= 0 || rect.top >= innerHeight) { reveal(); return Promise.resolve(); }
     const back = document.createElement('div');
     back.setAttribute('aria-hidden','true');
-    back.style.cssText = 'position:fixed;z-index:2147483000;pointer-events:none;display:grid;place-items:center;' +
-      'box-sizing:border-box;border:1px solid #394f46;border-radius:6px;background:#29483e;';
+    back.className = 'sealed-card-back';
     Object.assign(back.style,{left:rect.left+'px',top:rect.top+'px',width:rect.width+'px',height:rect.height+'px'});
     const imprint = document.createElement('span');
     imprint.style.cssText='width:28px;height:28px;opacity:.8';
@@ -170,16 +170,17 @@
     let revealed = false;
     const unveil = () => { if (!revealed) { revealed=true; reveal(); } };
     el.style.willChange = 'transform,opacity';
-    const job = timeline(395,t => {
+    const job = timeline(faceDown ? 250 : 395,t => {
       const ease = t*t*(3-2*t);
       const scale = .92 + .08*Math.abs(Math.cos(Math.PI*ease));
-      const angle = ease*180;
+      const angle = (faceDown ? 1-ease : ease)*180;
+      if (ease>=.5) unveil();
       if (angle < 90) {
         el.style.opacity='0';
+        back.style.display='grid';
         back.style.transform='perspective(640px) rotateY('+angle+'deg) scale('+scale+')';
       } else {
         back.style.display='none';
-        unveil();
         el.style.opacity=before.opacity;
         el.style.transform='perspective(640px) rotateY('+(angle-180)+'deg) scale('+scale+')';
       }

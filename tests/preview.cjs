@@ -67,10 +67,12 @@ test('private locks reveal together, combat and subsequent rounds stay consisten
       const end = table.view(role, now);
       assert.equal(end.stage, 'resolve');
       assert.ok(end.players.every(p => p.dark === round));
+      assert.deepEqual(end.scoreChanges[role], {light:0, dark:1});
       assert.equal(Boolean(end.result), round === 4);
     }
     assert.throws(() => command(table, 'star', 'next', now), {status:403});
     const next = command(table, 'sun', 'next', now);
+    assert.deepEqual(next.scoreChanges, {});
     assert.equal(next.round, round === 4 ? 1 : round + 1);
     assert.deepEqual(next.dice, []);
   }
@@ -102,4 +104,64 @@ test('a card must belong to the acting seat and its private tactic stays hidden 
   assert.ok(!('tactic' in table.view('star', now).players[0]));
   for (const role of roles) command(table, role, 'lock', now, {plan:{action:'defend'}});
   assert.equal(table.view('star', now).players[0].tactic, 'gloryseize');
+});
+
+test('character declarations and strategy cards have indistinguishable public views until combat reveal', t => {
+  t.mock.method(Math, 'random', () => .5);
+  const cast = {sun:'temperance', moon:'magician', star:'fool'};
+  function prepare() {
+    const table = preview.create('standard', cast);
+    const now = command(table, 'sun', 'open', 1000).roll.endsAt;
+    for (const role of roles) command(table, role, 'keep', now);
+    for (const role of roles) command(table, role, 'lock', now);
+    return {table, now};
+  }
+  const {table, now} = prepare(), {table:passes} = prepare();
+  const tactic = table.view('moon', now).players[1].hand.find(c => c.type === 'shatter');
+  assert.ok(tactic);
+  assert.throws(() => command(table, 'moon', 'lock', now, {plan:{card:tactic.id, ability:true}}), {status:400});
+  assert.throws(() => command(table, 'sun', 'lock', now, {plan:{ability:true,target:'sun'}}), {status:400});
+  command(table, 'sun', 'lock', now, {plan:{ability:true,target:'star'}});
+  command(passes, 'sun', 'lock', now);
+  assert.equal(table.view('sun',now).players[0].abilityTarget, 'star');
+  assert.deepEqual(table.view('moon',now),passes.view('moon',now));
+  command(table,'star','lock',now,{plan:{ability:true}});
+  command(passes,'star','lock',now,{plan:{ability:true}});
+  command(table,'moon','lock',now,{plan:{card:tactic.id}});
+  command(passes,'moon','lock',now);
+  assert.deepEqual(table.view('star',now),passes.view('star',now));
+  assert.equal(table.view('sun',now).players[0].abilityActive,true);
+  assert.equal(table.view('sun',now).players[2].abilityUsed,false);
+  assert.throws(() => command(table,'star','lock',now,{plan:{action:'defend'}}), {status:400});
+  command(table,'star','lock',now,{plan:{action:'attack',target:'moon'}});
+  for (const role of ['sun','moon']) command(table,role,'lock',now,{plan:{action:'defend'}});
+  for (const role of roles) {
+    const view = table.view(role,now);
+    assert.equal(view.stage,'resolve');
+    assert.equal(view.players[0].abilityTarget,'star');
+    assert.equal(view.players[0].abilityUsed,true);
+    assert.equal(view.players[2].abilityUsed,true);
+    assert.equal(view.players[1].tactic,'shatter');
+    assert.equal(view.players[1].handCount,1);
+  }
+});
+
+test('a completed local character match restarts with its selected cast and fresh charges', () => {
+  const cast = {sun:'magician',moon:'temperance',star:'fool'};
+  const table = preview.create('standard', cast);
+  let now = 1000;
+  for (let round = 1; round <= 4; round++) {
+    now = command(table,'sun','open',now).roll.endsAt;
+    for (const role of roles) command(table,role,'keep',now);
+    for (const role of roles) command(table,role,'lock',now);
+    for (const role of roles) {
+      const plan = round === 1 && role === 'moon' ? {ability:true,target:'sun'} : {};
+      command(table,role,'lock',now,{plan});
+    }
+    for (const role of roles) command(table,role,'lock',now,{plan:{action:'defend'}});
+    assert.equal(table.view('sun',now).players[1].abilityUsed,true);
+    const next = command(table,'sun','next',now);
+    assert.deepEqual(next.players.map(p=>p.character),roles.map(role=>cast[role]));
+    assert.equal(next.players[1].abilityUsed,round !== 4);
+  }
 });

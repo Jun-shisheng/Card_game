@@ -5,11 +5,11 @@
   const labels = {sun:'日', moon:'月', star:'星'};
   const roles = Object.keys(labels);
   const panes = new Map();
-  let desk, match, timer, focusMode;
+  let desk, match, matchKey, timer, focusMode;
 
   function deliver(role, error, now = Date.now()) {
     const pane = panes.get(role);
-    if (!pane?.ready) return;
+    if (!pane?.ready || pane.frame.hidden) return;
     const view = match.view(role, now);
     pane.frame.contentWindow.postMessage({type:'astral-view', view, error}, '*');
   }
@@ -46,14 +46,30 @@
       button.setAttribute('aria-pressed', String(button.dataset.focus === mode));
     });
     for (const [role, pane] of panes) {
-      pane.frame.hidden = mode !== 'all' && mode !== role;
-      if (!pane.frame.hidden) deliver(role);
+      const hide = mode !== 'all' && mode !== role;
+      if (pane.frame.hidden === hide) continue;
+      pane.frame.hidden = hide;
+      if (!hide) deliver(role);
+      else if (pane.ready) pane.frame.contentWindow.postMessage({type:'astral-suspended'}, '*');
     }
   }
 
-  function open() {
-    if (desk) return;
-    match ||= window.PreviewMatch.create();
+  function close() {
+    clearTimeout(timer);
+    desk.remove();
+    desk = null;
+    panes.clear();
+    document.body.classList.remove('comparing-players');
+  }
+
+  function open(lineup) {
+    const key = lineup ? roles.map(role => lineup[role]).join(',') : '';
+    if (desk && key === matchKey) return;
+    if (desk) close();
+    if (!match || key !== matchKey) {
+      match = window.PreviewMatch.create('standard', lineup);
+      matchKey = key;
+    }
     desk = document.createElement('section');
     desk.id = 'player-desk';
     desk.setAttribute('aria-label', '本机玩家视角对照');
@@ -87,16 +103,15 @@
   }
 
   function route() {
-    const hash = location.hash;
+    const [hash, query] = location.hash.split('?');
     const legacy = new URLSearchParams(location.search).get('views') === '3';
     if (hash === '#compare' || (!hash && (legacy || document.body.dataset.entry === 'compare'))) {
-      open();
+      const cast = new URLSearchParams(query).get('lineup')?.split(',');
+      const valid = cast?.length === roles.length && new Set(cast).size === roles.length &&
+        cast.every(id => Object.hasOwn(window.AstralEngine.characters, id));
+      open(valid ? Object.fromEntries(roles.map((role,i) => [role,cast[i]])) : null);
     } else if (desk) {
-      clearTimeout(timer);
-      desk.remove();
-      desk = null;
-      panes.clear();
-      document.body.classList.remove('comparing-players');
+      close();
       document.getElementById('views')?.focus();
     }
   }

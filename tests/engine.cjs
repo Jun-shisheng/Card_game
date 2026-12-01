@@ -176,6 +176,8 @@ test('concurrent winners tie and any darkness threshold takes precedence', () =>
   state.players[0].light = state.players[1].light = 6;
   game.resolveCombat(state, {sun: attack('moon'), moon: attack('sun'), star: attack('sun')});
   assert.deepEqual(game.result(state), {type:'tie', roles:['sun','moon']});
+  assert.equal(state.scoreChanges.sun.light, 1, 'settlement reports the net gain up to the victory threshold');
+  assert.equal(state.scoreChanges.moon.light, 1);
   state.players[0].dark = 4;
   assert.deepEqual(game.result(state), {type:'loss', roles:['sun']});
 });

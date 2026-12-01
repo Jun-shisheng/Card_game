@@ -13,6 +13,11 @@
     standard:{name:'入门星局',win:7,loss:4,gain:2,stealGain:3,blockGain:2},
     classic:{name:'经典星局',win:7,loss:4,gain:1,stealGain:2,blockGain:0}
   };
+  const characters = {
+    fool:{name:'愚者', ability:'踏空', description:'黑暗低于 2 时可用。承诺单攻一席；若只有你进攻且被挡，免去这次失手的 1 黑暗。守方照常获得格挡奖励。'},
+    temperance:{name:'节制', ability:'分杯', description:'本轮起始黑暗至多 2 时可用。暗选另一席，替其承担本轮第一次被破防的 1 黑暗。'},
+    magician:{name:'魔术师', ability:'翻面', description:'运势结算后，有效点为 1、2、3 时，战斗用点分别改为 6、5、4，再加位阶加成。仍受黑暗锁限制。'}
+  };
   const cards = {
     reroll:    { name: '重投', phase: 'observe', description: '用完本轮免费重投后，可花此牌再投一次。被碰动的其他骰子也以落定的朝上面计点。' },
     skylight:  { name: '天光', phase: 'fortune', description: '自己的最终骰面增加 1 点。' },
@@ -39,12 +44,18 @@
     }
   }
 
-  function create(rng = Math.random, format = 'standard') {
+  function create(rng = Math.random, format = 'standard', lineup = null) {
     if (!Object.hasOwn(formats,format)) throw new RangeError('未知星局规则');
+    if (lineup != null) {
+      const ids = roles.map(role => lineup[role]);
+      if (ids.some(id => !Object.hasOwn(characters,id)) || new Set(ids).size !== roles.length)
+        throw new RangeError('三席须各配一名不同的人物。');
+    }
     const players = roles.map(role => ({
-      role, light: 0, dark: 0, die: 0, hand: [], tactic: null, tacticTarget: null, observeRerolls: 0
+      role, light: 0, dark: 0, die: 0, hand: [], tactic: null, tacticTarget: null, observeRerolls: 0,
+      ...(lineup == null ? {} : {character:lineup[role], abilityUsed:false, abilityActive:false, abilityTarget:null, roundStartDark:0})
     }));
-    const s = { round: 0, phase: 'ready', format, players, deck: [], discard: [], lastHits: [] };
+    const s = { round: 0, phase: 'ready', format, players, deck: [], discard: [], lastHits: [], scoreChanges: {} };
     randomSources.set(s, rng);
     let id = 1;
     for (const [type, count] of Object.entries(counts)) {
@@ -65,9 +76,10 @@
   }
   function startRound(s, {physical = false} = {}) {
     if ((s.phase !== 'ready' && s.phase !== 'resolve') || result(s)) return [];
-    s.round++; s.phase = 'observe'; s.lastHits = [];
+    s.round++; s.phase = 'observe'; s.lastHits = []; s.scoreChanges = {};
     for (const p of s.players) {
       p.die = physical ? 0 : d6(s); p.tactic = null; p.tacticTarget = null; p.observeRerolls = 0;
+      if (p.character) { p.abilityActive = false; p.abilityTarget = null; p.roundStartDark = p.dark; }
     }
     for (const p of s.players) {
       for (let n = 0; n < 2 && p.hand.length < 5; n++) {
@@ -175,27 +187,60 @@
     const used = takeCards(s,plans,'fortune');
     const shields = new Set(used.filter(c => c.type === 'starshield').map(c => c.p.role));
     const modifiers = {sun:0, moon:0, star:0};
+    const blocked = {sun:0, moon:0, star:0};
     for (const c of used) {
       if (c.type === 'skylight') modifiers[c.p.role]++;
-      if (c.type === 'moonshadow' && !shields.has(c.target)) modifiers[c.target]--;
+      if (c.type === 'moonshadow') {
+        if (shields.has(c.target)) blocked[c.target]++;
+        else modifiers[c.target]--;
+      }
     }
     for (const p of s.players) p.die = Math.max(1,p.die + modifiers[p.role]);
     s.phase = 'strategy';
-    return ['运势揭晓，最终骰面为' + s.players.map(p => names[p.role] + ' ' + p.die).join('、') + '。'];
+    const logs = roles.filter(role => blocked[role]).map(role =>
+      names[role]+'位的「星盾」挡下 '+blocked[role]+' 次「月影」。');
+    logs.push('运势揭晓，最终骰面为' + s.players.map(p => names[p.role] + ' ' + p.die).join('、') + '。');
+    return logs;
   }
   function resolveStrategy(s, plans) {
     if (s.phase !== 'strategy') return [];
+    const declarations = s.players.filter(p => plans?.[p.role]?.ability === true);
+    for (const p of declarations) {
+      const plan = plans[p.role], option = abilityOptions(s,p.role);
+      if (!option.available) throw new RangeError(option.reason);
+      if (plan.card != null) throw new RangeError('人物本领和战术牌只能选一项。');
+      if (option.needsTarget && (!roles.includes(plan.target) || plan.target === p.role))
+        throw new RangeError('请为分杯指定另一席。');
+    }
     const used = takeCards(s,plans,'strategy');
     for (const c of used) { c.p.tactic = c.type; c.p.tacticTarget = c.target || null; }
+    for (const p of declarations) {
+      p.abilityActive = true;
+      p.abilityTarget = p.character === 'temperance' ? plans[p.role].target : null;
+    }
     s.phase = 'combat';
+    if (s.players.some(p => p.character)) return ['三席已完成战术暗置，攻防同时揭晓。'];
     return [used.length ? used.length + ' 张天弈牌已暗置，攻防揭晓时生效。' : '无人暗置天弈牌。'];
   }
 
+  function abilityOptions(s, role) {
+    const p = player(s,role);
+    let reason = '';
+    if (!p?.character) reason = '本局未启用人物。';
+    else if (p.abilityUsed) reason = '本局机会已用。';
+    else if (s.phase !== 'strategy' || p.abilityActive) reason = '只能在战术阶段暗置。';
+    else if (p.character === 'fool' && p.dark >= 2) reason = '黑暗达到 2，无法承诺进攻。';
+    else if (p.character === 'temperance' && (p.roundStartDark ?? p.dark) > 2) reason = '本轮起始黑暗超过 2。';
+    else if (p.character === 'magician' && ![1,2,3].includes(p.die)) reason = '有效点须为 1、2 或 3。';
+    return {available:!reason, reason, needsTarget:p?.character === 'temperance'};
+  }
   function combatOptions(s, role) {
     const p = player(s,role);
+    const combatDie = p.abilityActive && p.character === 'magician' ? 7-p.die : p.die;
     return {
       canAttack:p.dark < 2 || p.tactic === 'breakdark',
-      attack:p.die + bonus[role][0], defend:p.die + bonus[role][1],
+      mustAttack:!!p.abilityActive && p.character === 'fool', combatDie,
+      attack:combatDie + bonus[role][0], defend:combatDie + bonus[role][1],
       split:p.tactic === 'splitlight' && p.die >= 2, double:p.tactic === 'doublestar'
     };
   }
@@ -216,12 +261,26 @@
   }
   function resolveCombat(s, plans) {
     if (s.phase !== 'combat') return [];
+    const fool = s.players.find(p => p.abilityActive && p.character === 'fool');
+    if (fool) {
+      const plan = plans?.[fool.role];
+      if (plan?.action !== 'attack' || !roles.includes(plan.target) || plan.target === fool.role)
+        throw new RangeError('踏空必须锁定一名对手进行单攻。');
+    }
+    const guardian = s.players.find(p => p.abilityActive && p.character === 'temperance');
+    let covered = false;
     const rules = formats[s.format];
     const logs = [], attacks = [], defenses = {};
     const dark = {sun:0,moon:0,star:0}, light = {sun:0,moon:0,star:0};
     for (const p of s.players) {
       const choice = combatChoice(s,p,plans?.[p.role] || {});
       defenses[p.role] = choice.defense; attacks.push(...choice.attacks);
+      if (p.abilityActive) {
+        p.abilityUsed = true;
+        const details = p.character === 'magician' ? '，战斗用点 '+p.die+' → '+(7-p.die)
+          : p.character === 'temperance' ? '，保护'+names[p.abilityTarget]+'位' : '，承诺单攻';
+        logs.push(names[p.role]+'位揭开「'+characters[p.character].ability+'」'+details+'，本局机会已用。');
+      }
       if (p.tactic) logs.push(names[p.role] + '揭开「' + cards[p.tactic].name + '」。');
       if (!choice.attacks.length) logs.push(names[p.role] + '选择防御，防值 ' + choice.defense + '。');
       if (p.tactic === 'splitlight' && choice.attacks.length) logs.push(names[p.role] + '分光，保留 ' + choice.defense + ' 点防御。');
@@ -253,18 +312,32 @@
       const prefix = names[a.p.role] + '攻' + names[a.target] + '，攻 ' + a.value + ' / 余防 ' + block + '。';
       if (broke) {
         const gain = a.p.tactic === 'gloryseize' ? rules.stealGain : rules.gain;
-        light[a.p.role] += gain; dark[a.target]++;
-        logs.push(prefix + '破防，' + names[a.p.role] + '光辉 +' + gain + '，' + names[a.target] + '黑暗 +1。');
+        light[a.p.role] += gain;
+        if (!covered && guardian?.abilityTarget === a.target) {
+          covered = true; dark[guardian.role]++;
+          logs.push(prefix+'破防，'+names[a.p.role]+'光辉 +'+gain+'。「分杯」生效，'+names[guardian.role]+'位代'+names[a.target]+'位承担 1 黑暗。');
+        } else {
+          dark[a.target]++;
+          logs.push(prefix + '破防，' + names[a.p.role] + '光辉 +' + gain + '，' + names[a.target] + '黑暗 +1。');
+        }
       } else {
-        dark[a.p.role]++;
+        const exempt = a.p === fool && attacks.length === 1;
+        if (!exempt) dark[a.p.role]++;
         light[a.target] += rules.blockGain;
-        logs.push(prefix + '未破防，' + names[a.p.role] + '黑暗 +1。' +
+        logs.push(prefix + (exempt ? '「踏空」生效，唯一进攻被挡，免去这次失手的 1 黑暗。' : '未破防，' + names[a.p.role] + '黑暗 +1。') +
           (rules.blockGain ? names[a.target] + '成功格挡，光辉 +' + rules.blockGain + '。' : ''));
       }
     }
+    if (guardian && !covered) logs.push('受援者本轮未被破防，「分杯」未触发。');
+    if (fool && !(attacks.length === 1 && !s.lastHits[0].broke))
+      logs.push('「踏空」未触发，本轮并非唯一进攻被挡。');
+    s.scoreChanges = {};
     for (const p of s.players) {
-      p.light = Math.min(rules.win,p.light + light[p.role]);
-      p.dark = Math.max(0,Math.min(rules.loss,p.dark + dark[p.role]));
+      const nextLight = Math.min(rules.win,p.light + light[p.role]);
+      const nextDark = Math.max(0,Math.min(rules.loss,p.dark + dark[p.role]));
+      s.scoreChanges[p.role] = {light:nextLight-p.light, dark:nextDark-p.dark};
+      p.light = nextLight;
+      p.dark = nextDark;
     }
     s.phase = 'resolve';
     return logs;
@@ -280,10 +353,19 @@
     const plan = {card:null, target:target.role, action:'defend'};
     if (phase === 'combat') {
       const options = combatOptions(s,role);
-      const chance = (role === 'moon' ? 0.35 : 0.60) + (p.die >= 5 ? 0.15 : 0);
-      if (options.canAttack && safe.length && random(s) < chance) plan.action = 'attack';
+      const chance = (role === 'moon' ? 0.35 : 0.60) + (options.combatDie >= 5 ? 0.15 : 0);
+      if (options.mustAttack || (options.canAttack && safe.length && random(s) < chance)) plan.action = 'attack';
       if (options.split) plan.split = Math.max(1,Math.floor(p.die/2));
       return plan;
+    }
+    if (phase === 'strategy' && abilityOptions(s,role).available) {
+      if (p.character === 'magician' && (p.die <= 2 || p.dark >= 2)) return {ability:true};
+      if (p.character === 'fool' && safe.length && p.die <= 4 && random(s) < .55) return {ability:true};
+      if (p.character === 'temperance') {
+        const threatened = enemies.filter(q => q.dark >= 2 && q.dark > p.dark)
+          .sort((a,b) => b.dark-a.dark || a.die-b.die)[0];
+        if (threatened) return {ability:true,target:threatened.role};
+      }
     }
     const candidates = p.hand.filter(c => cards[c.type].phase === phase);
     for (const c of candidates) {
@@ -304,7 +386,7 @@
     }
     return plan;
   }
-  return {roles,cards,formats,create,startRound,applyOpeningFaces,observeOptions,applyReroll,endObserve,
+  return {roles,cards,characters,formats,create,startRound,applyOpeningFaces,observeOptions,applyReroll,endObserve,abilityOptions,
     resolveObserve,resolveFortune,resolveStrategy,resolveCombat,
     combatOptions,result,ai};
 });

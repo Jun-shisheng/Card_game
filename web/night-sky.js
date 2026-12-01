@@ -72,9 +72,9 @@
         const violet = bell((x - .84) * 3.1);
         const film = dither() * 1.6;
         const k = (j * plate.width + i) * 4;
-        data[k] = 8 + 8 * softLight + haze * (15 + violet * 7) + dust * 57 + core * 60 + film;
-        data[k + 1] = 15 + 11 * softLight + haze * 22 + dust * 60 + core * 38 + film;
-        data[k + 2] = 31 + 17 * softLight + haze * (32 + violet * 6) + dust * 70 + core * 17 + film;
+        data[k] = 7 + 6 * softLight + haze * (11 + violet * 7) + dust * 33 + core * 28 + film;
+        data[k + 1] = 18 + 10 * softLight + haze * 18 + dust * 42 + core * 19 + film;
+        data[k + 2] = 28 + 13 * softLight + haze * (18 + violet * 7) + dust * 48 + core * 12 + film;
         data[k + 3] = 255;
       }
     }
@@ -119,7 +119,7 @@
 
   function paintStars(context, width, height) {
     const random = randomStream(216244);
-    const population = Math.min(3800, Math.ceil(width * height / 270));
+    const population = Math.min(2600, Math.ceil(width * height / 390));
     const normal = () => Math.sqrt(-2 * Math.log(Math.max(1e-8, random()))) * Math.cos(Math.PI * 2 * random());
     for (let i = 0; i < population; i++) {
       const x = random();
@@ -140,6 +140,55 @@
     ]) brightStar(context, x * width, y * height, mag * scale, color);
   }
 
+  // Engraved circles and constellation plates occupy the shoulders around the felt.
+  function starChart(g, width, height) {
+    const tau = 2 * Math.PI;
+    const cx = width / 2, cy = height * .51;
+    const radius = Math.min(height * .66, width * .56);
+    g.save();
+    g.translate(cx, cy);
+    g.scale(1, .89);
+    function arc(r, a, b, color, weight) {
+      g.strokeStyle = color; g.lineWidth = weight;
+      g.beginPath(); g.arc(0, 0, r, a, b); g.stroke();
+    }
+    arc(radius, 0, tau, 'rgba(193,168,115,.32)', .8);
+    arc(radius + 5, 0, tau, 'rgba(182,167,133,.12)', .7);
+    arc(radius * 1.35, 0, tau, 'rgba(141,165,160,.13)', .7);
+    g.strokeStyle = 'rgba(202,178,130,.44)'; g.lineWidth = .8; g.beginPath();
+    for (let i = 0; i < 120; i++) {
+      const a = tau * i / 120, x = Math.cos(a), y = Math.sin(a);
+      const tick = i % 10 === 0 ? 11 : i % 5 === 0 ? 6 : 3;
+      g.moveTo(radius * x, radius * y); g.lineTo((radius-tick) * x, (radius-tick) * y);
+    }
+    g.stroke(); g.restore();
+    if (width < height * 1.65) return;
+    const scale = Math.min(height * .46, (width - radius * 1.9) * .4);
+    if (scale < 60) return;
+    function constellation(cx, cy, points, paths, rings) {
+      const at = i => [cx + points[i][0]*scale, cy + points[i][1]*scale];
+      g.lineWidth = .85; g.strokeStyle = 'rgba(180,192,182,.42)'; g.beginPath();
+      for (const path of paths) path.forEach((i,j) => {
+        const [x,y] = at(i);
+        if (!j) g.moveTo(x,y); else g.lineTo(x,y);
+      });
+      g.stroke();
+      for (let i=0;i<points.length;i++) {
+        const [x,y] = at(i), r = rings.includes(i) ? 2 : 1.35;
+        point(g,x,y,r,'240,226,198',.86);
+        if (rings.includes(i)) {
+          g.strokeStyle = 'rgba(213,188,140,.54)'; g.lineWidth = .8;
+          g.beginPath(); g.arc(x,y,r+3.1,0,tau); g.stroke();
+        }
+      }
+    }
+    // The Dipper's handle and bowl, and the five primary points of Cassiopeia.
+    constellation(width*.173,height*.56,[[-.47,-.13],[-.28,-.17],[-.14,-.05],[.05,.02],[.16,.20],[.42,.17],[.44,-.035]],
+      [[0,1,2,3,4,5,6,3]], [1,6]);
+    constellation(width*.828,height*.48,[[-.40,-.10],[-.23,.17],[-.04,-.055],[.17,.035],[.36,-.20]],
+      [[0,1,2,3,4]], [0,3]);
+  }
+
   function paint(canvas) {
     if (!canvas) return;
     const { width, height } = canvas.getBoundingClientRect();
@@ -152,6 +201,7 @@
     context.setTransform(canvas.width / width, 0, 0, canvas.height / height, 0, 0);
     paintDust(context, width, height);
     paintStars(context, width, height);
+    starChart(context, width, height);
   }
 
   window.TrayNightSky = { paint };
