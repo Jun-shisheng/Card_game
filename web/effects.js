@@ -45,7 +45,14 @@
         try {
           audioContext = new Constructor();
           master = audioContext.createGain();
-          master.connect(audioContext.destination);
+          const limiter = audioContext.createDynamicsCompressor();
+          limiter.threshold.value = -9;
+          limiter.knee.value = 5;
+          limiter.ratio.value = 8;
+          limiter.attack.value = .002;
+          limiter.release.value = .085;
+          master.connect(limiter);
+          limiter.connect(audioContext.destination);
         } catch { audioContext = undefined; }
       }
       if (audioContext && audioContext.state === 'suspended') audioContext.resume().catch(() => {});
@@ -111,38 +118,36 @@
   }
   function launch(seats,orientation) {
     const stereo={[orientation.left]:-.82,[orientation.right]:.82,[orientation.near]:0};
-    seats.forEach((seat,i)=>{
+    seats.forEach(seat=>{
       const pan=stereo[seat]||0;
-      const theme={sun:[310,2350,135],moon:[680,3980,191],star:[550,3300,166]}[seat];
-      const near=seat===orientation.near;
-      sift(near?.52:.42,i*.025,theme[0],theme[1],near?.48:.37,pan,.13);
-      note(theme[2],.18,i*.025,.26,'sine',52,pan);
-      sift(.28,.18,theme[1],520,.17,pan*.4,.018);
+      sift(.11,0,2400,680,seat===orientation.near?.28:.21,pan,.012);
     });
   }
   // Materials and impact energy come directly from the rigid-body contacts.
   const lastContact=new Map();
-  function impact(event) {
-    if (!enabled || event.speed < 0.7) return;
+  function impact(event, pan = event.x/4) {
+    if (!enabled || event.speed < 0.4) return;
     const time=performance.now(), kind=event.kind;
-    if(time-(lastContact.get(kind)??-1000)<54)return;
-    lastContact.set(kind,time);
-    const pan=event.x/4, strength=Math.min(.75,.12+event.speed*.052);
+    const pair=kind+'-'+event.seats.join('-');
+    if(time-(lastContact.get(pair)??-1000)<29)return;
+    lastContact.set(pair,time);
+    const strength=Math.min(1,event.speed/22)**.65;
+    const hard=Math.max(0,Math.min(1,(event.speed-8)/19));
+    const pitch=1+.06*Math.sin(event.x*3.2+event.z*1.7);
     if(kind==='dice'){
-      sift(.066,0,2900,1080,strength*1.45,pan,.003);
-      note(1560,.07,0,strength*.62,'triangle',670,pan);
-      note(244,.11,0,strength*.48,'sine',76,pan);
-      if(event.speed>3){
-        note(95,.18,0,Math.min(.68,event.speed*.044),'sine',43,pan*.35);
-        note(1090,.16,.061,.14,'sine',740,-pan*.64);
-      }
+      sift(.028,0,5100*pitch,1950*pitch,strength*(1.2+.65*hard),pan,.001);
+      note(1510*pitch,.044,0,strength*.67,'triangle',1010*pitch,pan);
+      note(485*pitch,.066,.002,strength*.53,'sine',308*pitch,pan);
     }else if(kind==='wall'){
-      sift(.10,0,1670,370,strength,pan,.003);
-      note(386,.10,0,strength*.55,'triangle',139,pan);
+      sift(.039,0,3000*pitch,810*pitch,strength*1.35,pan,.0015);
+      note(327*pitch,.076,0,strength*.82,'triangle',193*pitch,pan);
     }else{
-      sift(.07,0,890,285,strength*.63,pan,.004);
-      note(121,.12,0,strength*.75,'sine',53,pan);
+      sift(.037,0,1830*pitch,550*pitch,strength*.76,pan,.002);
+      note(206*pitch,.077,0,strength*.72,'sine',118*pitch,pan);
     }
+    // The tray resonates on hard surface strikes; the later, quiet taps stay dry.
+    if(kind!=='dice' && hard>.12)
+      note(138*pitch,.10,.003,hard*.78,'sine',81*pitch,pan*.66);
   }
   const flipping = new WeakMap();
   function flip(el, reveal) {
@@ -254,12 +259,14 @@
     }
     ctx.restore();
   }
-  function hit(el,kind='break',attackerEl) {
+  function hit(el,kind='break',attackerEl,soundEnabled=true) {
     if (!el) return Promise.resolve();
     if (!(kind in colors)) kind='break';
     const strong = kind==='break' || kind==='dark';
-    note(strong?165:523,.25,attackerEl ? .15 : 0,.35,'triangle',strong?69:392);
-    note(strong?660:784,.33,.20,.15);
+    if(soundEnabled){
+      note(strong?165:523,.25,attackerEl ? .15 : 0,.35,'triangle',strong?69:392);
+      note(strong?660:784,.33,.20,.15);
+    }
     if (quiet()) return Promise.resolve();
     const strike={...pointAt(el),kind,t:0,origin:attackerEl ? pointAt(attackerEl) : null,};
     strikes.add(strike);

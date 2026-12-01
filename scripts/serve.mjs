@@ -3,7 +3,7 @@ import { readFile } from 'node:fs/promises';
 
 const production = process.argv.includes('--dist');
 const root = new URL(production ? '../dist/' : '../web/', import.meta.url);
-const assets = new Set(production ? ['index.html'] : ['index.html', 'engine.js', 'art.js', 'night-sky.js', 'effects.js', 'vendor/cannon-es.js', 'dice-table.js', 'style.css', 'table.js']);
+const assets = new Set(production ? ['index.html', 'players.html'] : ['index.html', 'engine.js', 'art.js', 'night-sky.js', 'effects.js', 'vendor/cannon-es.js', 'dice-table.js', 'preview-match.js', 'preview-desk.js', 'preview-desk.css', 'style.css', 'table.js']);
 const types = { html:'text/html', css:'text/css', js:'application/javascript' };
 const port = Number(process.env.PORT || 5173);
 createServer(async (req, res) => {
@@ -18,4 +18,4 @@ createServer(async (req, res) => {
   } catch {
     res.writeHead(500).end('Unable to read the game. For a release preview, run npm run build first.');
   }
-}).listen(port, '127.0.0.1', () => console.log('http://127.0.0.1:' + port + '/'));
+}).listen(port, '127.0.0.1', () => console.log('http://127.0.0.1:' + port + '/#compare'));

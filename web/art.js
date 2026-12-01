@@ -29,37 +29,5 @@
   function seal() {
     return svg('0 0 36 36','<rect width="36" height="36" rx="10" fill="#273e37"/><circle cx="12" cy="18" r="5.8" fill="#f0eee4"/><path d="M19 11a7.7 7.7 0 1 1 0 14 9 9 0 0 0 0-14Z" fill="#f0eee4"/>');
   }
-  // Three engraved sections of a horizon circle locate the playing surface below the sky.
-  function horizon(canvas, width, height) {
-    const g=canvas.getContext('2d');
-    if(!g)return;
-    const cx=width*.5,cy=height*.555;
-    const rx=Math.min(width*.405,height*.98),ry=Math.min(height*.275,rx*.55);
-    g.save();
-    g.setTransform(canvas.width/width,0,0,canvas.height/height,0,0);
-    const glass=g.createRadialGradient(0,0,.08,0,0,1);
-    glass.addColorStop(0,'rgba(5,14,26,.04)');
-    glass.addColorStop(.88,'rgba(10,19,34,.10)');
-    glass.addColorStop(1,'rgba(110,145,177,.055)');
-    g.save();
-    g.translate(cx,cy);g.scale(rx,ry);
-    g.fillStyle=glass;g.beginPath();g.arc(0,0,1,0,Math.PI*2);g.fill();
-    g.restore();
-    const rad=Math.PI/180;
-    for(const angle of [-151,-29,90]){
-      g.strokeStyle='rgba(203,212,215,.23)';g.lineWidth=.8;
-      g.beginPath();g.ellipse(cx,cy,rx,ry,0,(angle-41)*rad,(angle+41)*rad);g.stroke();
-      g.strokeStyle='rgba(214,195,157,.35)';
-      g.beginPath();
-      for(let j=-4;j<=4;j++){
-        const a=(angle+4*j)*rad,dx=Math.cos(a),dy=Math.sin(a);
-        const length=j===0?7:j%2===0?4:2.5;
-        g.moveTo(cx+rx*dx,cy+ry*dy);
-        g.lineTo(cx+(rx+length)*dx,cy+(ry+length)*dy);
-      }
-      g.stroke();
-    }
-    g.restore();
-  }
-  global.SolarArt=Object.freeze({role,card,seal,horizon});
+  global.SolarArt=Object.freeze({role,card,seal});
 })(globalThis);

@@ -22,6 +22,32 @@ function verifyPhysicalFaces(state, roll) {
   }
 }
 
+test('the four square rails enclose the same settled cubes across screen shapes', () => {
+  const {Quaternion, Vec3} = require('../web/vendor/cannon-es.js');
+  function checkCorners(roll) {
+    assert.equal(roll.arenaHalfWidth, roll.arenaHalfDepth);
+    const h=roll.dieHalfExtent;
+    assert.ok(h>0);
+    for (const die of roll.dice) {
+      const q = new Quaternion(...die.q);
+      for (const x of [-h, h]) for (const y of [-h, h]) for (const z of [-h, h]) {
+        const corner = q.vmult(new Vec3(x, y, z));
+        // A discrete contact solver permits a small resting penetration into the rail.
+        assert.ok(Math.abs(die.x + corner.x) <= roll.arenaHalfWidth + .015);
+        assert.ok(Math.abs(die.z + corner.z) <= roll.arenaHalfDepth + .015);
+      }
+    }
+  }
+  for (const seed of [2, 5, 9, 17, 28, 51]) {
+    const opening = tray.simulate(openingDice, {seed, aspect:3.7});
+    const portrait = tray.simulate(openingDice, {seed, aspect:.85});
+    assert.deepEqual(portrait.dice, opening.dice);
+    checkCorners(opening);
+    const reroll = tray.simulate([{seat:'sun'}], {seed, previous:opening.dice, targetSeat:'moon'});
+    checkCorners(reroll);
+  }
+});
+
 function collisionWitnesses(aspect, seats) {
   const cases = [];
   for (let openingSeed = 1; openingSeed <= 8 && cases.length < 2; openingSeed++) {
@@ -88,4 +114,72 @@ test('choosing each human role rotates measured launch positions and directions 
       assert.ok(entry.pathLength > 1 && entry.maxY > entry.y, entry.seat + ' should travel and rise');
     }
   }
+});
+
+test('personal pages replay one recorded table and can restore an overturned die', async () => {
+  const [witness]=collisionWitnesses(1.7,{near:'sun',left:'moon',right:'star'});
+  const replay=tray.recordThrow([{seat:'sun'}],witness.options);
+  assert.deepEqual(replay.dice,witness.reroll.dice);
+  assert.ok(replay.frames.length>=Math.floor(replay.time*60));
+  assert.ok(replay.changed.includes('moon'));
+  for(const seat of engine.roles){
+    tray.setViewer(seat);
+    tray.restore(witness.opening.dice);
+    const played=await tray.playRecorded(structuredClone(replay),{startedAt:Date.now()-12000});
+    assert.deepEqual(played.values,witness.reroll.values);
+    assert.deepEqual(tray.read(),witness.reroll.dice);
+  }
+  tray.reset();tray.setViewer(null);
+});
+
+test('each seat varies its launch speed, elevation and spin across independent throws', () => {
+  const samples=new Map(engine.roles.map(seat=>[seat,[]]));
+  const contactSequences=new Set();
+  for (let seed=1;seed<=24;seed++) {
+    const roll=tray.simulate(openingDice,{seed});
+    for(const launch of roll.launches){
+      const horizontal=Math.hypot(launch.vx,launch.vz);
+      // Every opening aims through the central patch, independently of which camera watches.
+      assert.ok(launch.x*launch.vx+launch.z*launch.vz<0);
+      assert.ok(Math.abs(launch.x*launch.vz-launch.z*launch.vx)/horizontal<=1.18+1e-6);
+      const speed=Math.hypot(horizontal,launch.vy);
+      const angle=Math.atan2(launch.vy,horizontal);
+      const spin=Math.hypot(launch.wx,launch.wy,launch.wz);
+      assert.ok(speed>0&&angle>0&&angle<Math.PI/2&&spin>0);
+      samples.get(launch.seat).push({speed,angle,spin});
+    }
+    contactSequences.add(roll.events.slice(0,4).map(e=>e.kind+'-'+e.seats.join('+')).join('/'));
+  }
+  for(const launches of samples.values()){
+    for(const key of ['speed','angle','spin']){
+      const values=launches.map(launch=>launch[key]);
+      assert.ok(new Set(values).size>20, key+' should vary independently for each seat');
+    }
+  }
+  assert.ok(contactSequences.size>3,'Collisions must not replay a fixed opening sequence');
+});
+
+test('openings reach contact promptly and visibly tumble after crossing the rim', () => {
+  const samples = 16;
+  let firstContactSeconds = 0, turnsInside = 0;
+  for (let seed = 1; seed <= samples; seed++) {
+    const roll = tray.recordThrow(openingDice, {seed});
+    firstContactSeconds += roll.events[0].time;
+    for (const [dieIndex] of openingDice.entries()) {
+      const entry = roll.frames.findIndex(frame => {
+        const die = frame[dieIndex];
+        return Math.abs(die.x) < roll.arenaHalfWidth && Math.abs(die.z) < roll.arenaHalfDepth;
+      });
+      assert.ok(entry >= 0 && entry + 30 < roll.frames.length);
+      // Sum the physical orientations at 60 Hz through the first half second
+      // inside the tray, so a fast off-screen windup alone cannot satisfy this.
+      for (let i = entry + 1; i <= entry + 30; i++) {
+        const a = roll.frames[i - 1][dieIndex].q, b = roll.frames[i][dieIndex].q;
+        const dot = a.reduce((sum, value, axis) => sum + value * b[axis], 0);
+        turnsInside += Math.acos(Math.min(1, Math.abs(dot))) / Math.PI;
+      }
+    }
+  }
+  assert.ok(firstContactSeconds / samples < .73, 'First physical contact should arrive early in the throw');
+  assert.ok(turnsInside / (samples * openingDice.length) > 1.7, 'Tumbling should remain visible inside the rim');
 });
