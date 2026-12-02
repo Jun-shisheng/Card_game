@@ -45,4 +45,4 @@ npm run preview  # 预览已构建的单文件
 - `web/effects.js` 使用 Canvas 绘制攻防轨迹，Web Audio 按位置、材质和速度合成抛入、骰碰、着地和撞边的声音，并支持系统减少动态效果设置。
 - `tests/engine.cjs` 和 `tests/physics.cjs` 验证真实物理骰面、碰撞改点、重投资源和攻防数值，并保留早期计分对照。
 
-本版基于 [Jun-shisheng/Card_game](https://github.com/Jun-shisheng/Card_game) 的提交 `b6b16c6`。原型设计见 [docs/game-design.md](docs/game-design.md)。Phaser、Three.js 与 cannon-es 原型源码保存在 `src/`，安装原依赖后可运行 `npm run prototype`。
+本版基于 [Jun-shisheng/Card_game](https://github.com/Jun-shisheng/Card_game) 的提交 `b6b16c6`。原型设计见 [docs/game-design.md](docs/game-design.md)。
