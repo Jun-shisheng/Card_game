@@ -49,15 +49,14 @@ test('strategy declares one ability or one card atomically; public reveal waits 
   assert.deepEqual(state,before);
   assert.throws(() => game.resolveStrategy(state,{sun:{ability:true,card:105}}));
   assert.deepEqual(state,before);
-  const logs = game.resolveStrategy(state,{sun:{card:105},moon:{ability:true,target:'sun'}});
+  const logs = game.resolveStrategy(state,{sun:{card:105},moon:activate});
   assert.equal(moon.abilityUsed,false);
   assert.equal(moon.abilityActive,true);
-  assert.equal(moon.abilityTarget,'sun');
-  assert.ok(!logs.join('').includes('分杯'));
+  assert.equal(moon.abilityTarget,null);
+  assert.ok(!logs.join('').includes('持衡'));
   assert.equal(sun.tactic,'gloryseize');
   const reveal = game.resolveCombat(state,{sun:attack('star')});
-  assert.ok(reveal.some(line => line.includes('分杯') && line.includes('保护日位')));
-  assert.ok(reveal.some(line => line.includes('未触发')));
+  assert.ok(reveal.some(line => line.includes('持衡') && line.includes('自身防值 +2')));
   assert.ok(moon.abilityUsed);
   game.startRound(state);
   game.endObserve(state);
@@ -65,7 +64,7 @@ test('strategy declares one ability or one card atomically; public reveal waits 
   assert.equal(moon.abilityActive,false);
   assert.equal(moon.abilityTarget,null);
   assert.equal(game.abilityOptions(state,'moon').available,false);
-  assert.throws(() => game.resolveStrategy(state,{moon:{ability:true,target:'sun'}}));
+  assert.throws(() => game.resolveStrategy(state,{moon:activate}));
 });
 
 test('fool must single-attack, avoids only its sole blocked-attack penalty and preserves block reward', () => {
@@ -94,30 +93,45 @@ test('fool must single-attack, avoids only its sole blocked-attack penalty and p
   assert.throws(() => game.resolveStrategy(locked,{sun:activate}));
 });
 
-test('temperance redirects only the first ordered breach, including when its own attack hits the ward', () => {
-  const state = strategy({dice:[3,3,1]});
-  game.resolveStrategy(state,{moon:{ability:true,target:'star'}});
-  const log = game.resolveCombat(state,{sun:attack('star'),moon:attack('star')});
-  assert.deepEqual(state.lastHits.map(hit => hit.attacker),['moon','sun']);
-  assert.equal(state.players[1].dark,1);
-  assert.equal(state.players[2].dark,1);
-  assert.ok(log.find(line => line.includes('「分杯」生效')).startsWith('月攻星'));
-  const barred = strategy({dark:[0,3,0]});
-  assert.throws(() => game.resolveStrategy(barred,{moon:{ability:true,target:'star'}}));
+test('Temperance adds two only to own defense and is gated by the effective die on every seat', () => {
+  for (const role of game.roles) {
+    const cast = {...lineup};
+    [cast.moon,cast[role]] = [cast[role],cast.moon];
+    for (const d of [1,2,3,4,5,6]) {
+      const state = strategy({cast, dice:[d,d,d]});
+      const options = game.abilityOptions(state,role);
+      assert.equal(options.available,d <= 3);
+      assert.equal(options.needsTarget,false);
+      if (d > 3) {
+        assert.throws(() => game.resolveStrategy(state,{[role]:activate}));
+        continue;
+      }
+      const before = game.combatOptions(state,role);
+      game.resolveStrategy(state,{[role]:activate});
+      const after = game.combatOptions(state,role);
+      assert.equal(after.attack,before.attack);
+      assert.equal(after.defend,before.defend+2);
+    }
+  }
+  const state = strategy({dice:[3,1,1],dark:[0,3,0]});
+  game.resolveStrategy(state,{moon:activate});
+  game.resolveCombat(state,{sun:attack('moon'),star:attack('sun')});
+  assert.deepEqual(state.lastHits.find(h=>h.target==='moon'),{attacker:'sun',target:'moon',broke:false,attack:5,defense:5});
+  assert.equal(state.players[1].dark,3);
 });
 
-test('temperance does not intercept dark transfer, all-defense or a failed strike by its ward', () => {
+test('self defense leaves hostile card transfers and all-defense darkness on their owners', () => {
   const state = strategy({dice:[1,2,3],dark:[1,0,0]});
   state.players[0].hand=[{type:'darkflow',id:100}];
-  game.resolveStrategy(state,{sun:{card:100,target:'star'},moon:{ability:true,target:'star'}});
+  game.resolveStrategy(state,{sun:{card:100,target:'star'},moon:activate});
   game.resolveCombat(state,{});
   assert.equal(state.players[2].dark,2);
   assert.equal(state.players[1].dark,1);
-  const blocked = strategy({dice:[6,2,1]});
-  game.resolveStrategy(blocked,{moon:{ability:true,target:'star'}});
-  game.resolveCombat(blocked,{star:attack('sun')});
-  assert.equal(blocked.players[2].dark,1);
-  assert.equal(blocked.players[1].dark,0);
+  const hit = strategy({dice:[6,2,1]});
+  game.resolveStrategy(hit,{moon:activate});
+  game.resolveCombat(hit,{sun:attack('star')});
+  assert.equal(hit.players[2].dark,1);
+  assert.equal(hit.players[1].dark,0);
 });
 
 test('magician uses the post-fortune value, before seat bonus, without changing die or bypassing attack lock', () => {
@@ -151,15 +165,16 @@ test('magician uses the post-fortune value, before seat bonus, without changing 
   assert.throws(() => game.resolveStrategy(high,{star:activate}));
 });
 
-test('redirected darkness can end the game before victory; normal shared victories still apply', () => {
-  const state = strategy({dice:[6,1,6], dark:[0,2,0], light:[5,0,0]});
-  game.resolveStrategy(state,{moon:{ability:true,target:'star'}});
+test('a breached seat alone is eliminated and eligible attackers can reach victory or a shared score', () => {
+  const state = strategy({dice:[6,1,6], dark:[0,3,0], light:[5,0,0]});
+  game.resolveStrategy(state,{moon:activate});
   game.resolveCombat(state,{sun:attack('star'),star:attack('moon')});
   assert.equal(state.players[0].light,7);
   assert.equal(state.players[1].dark,4);
-  assert.deepEqual(game.result(state),{type:'loss',roles:['moon']});
+  assert.deepEqual(state.eliminatedThisRound,['moon']);
+  assert.deepEqual(game.result(state),{type:'win',roles:['sun']});
   const tie = strategy({dice:[5,5,1],light:[5,5,0]});
-  game.resolveStrategy(tie,{moon:{ability:true,target:'star'}});
+  game.resolveStrategy(tie,{});
   game.resolveCombat(tie,{sun:attack('star'),moon:attack('star')});
   assert.deepEqual(game.result(tie),{type:'tie',roles:['sun','moon']});
 });
@@ -179,14 +194,14 @@ test('only intercepted shadows create a shield notice, and the resulting value g
   assert.deepEqual(blocked.logs,['星位的「星盾」挡下 2 次「月影」。','运势揭晓，最终骰面为日 3、月 2、星 4。']);
   assert.equal(game.abilityOptions(blocked.state,'star').available,false);
   const unblocked = apply(false,1);
-  assert.equal(unblocked.logs.length,1);
+  assert.ok(unblocked.logs.every(line=>!line.includes('星盾')));
   assert.equal(game.abilityOptions(unblocked.state,'star').available,true);
   assert.equal(apply(true,0).logs.length,1);
   assert.deepEqual(apply(true,2,null).logs,blocked.logs);
 });
 
 test('each AI chooses its ability from its own information and publicly visible dice and scores', () => {
-  const state = strategy({dice:[2,3,1],dark:[0,1,2]});
+  const state = strategy({dice:[3,1,1],dark:[0,1,2]});
   for (const role of game.roles) {
     const own = state.players.find(p => p.role === role);
     const hidden = state.players.map(p => p===own ? p : new Proxy(p,{
@@ -201,7 +216,46 @@ test('each AI chooses its ability from its own information and publicly visible 
       state.players=hidden;
       const choice = game.ai(state,role,'strategy');
       assert.equal(choice.ability,true);
-      if (role==='moon') assert.equal(choice.target,'star');
+      assert.equal(choice.target,undefined);
     } finally {state.players=original;}
   }
+});
+
+test('public Temperance report gives personal defense and actual hits or explains why an attack spent it', () => {
+  const s = strategy({dark:[0,1,3],dice:[2,1,1]});
+  game.resolveStrategy(s,{moon:activate});
+  assert.deepEqual(s.abilityOutcomes,[]);
+  game.resolveCombat(s,{sun:attack('moon')});
+  const [balance]=s.abilityOutcomes;
+  assert.deepEqual([balance.role,balance.target,balance.reason,balance.actorDark,balance.targetDark],['moon','moon','balanced-defense',1,1]);
+  assert.match(balance.text,/月位.*持衡.*自身防值由 3 升至 5.*日位的 4 攻被挡/);
+  game.startRound(s);
+  assert.deepEqual(s.abilityOutcomes,[]);
+
+  const attackState = strategy({dice:[1,1,6]});
+  game.resolveStrategy(attackState,{moon:activate});
+  game.resolveCombat(attackState,{moon:attack('star'),sun:attack('moon')});
+  assert.equal(attackState.abilityOutcomes[0].reason,'balance-attacked');
+  assert.equal(attackState.abilityOutcomes[0].triggered,false);
+  assert.match(attackState.abilityOutcomes[0].text,/月位.*持衡.*进攻星位.*落空/);
+  assert.equal(attackState.lastHits.find(hit=>hit.target==='moon').defense,0);
+  assert.equal(attackState.players[1].abilityUsed,true);
+});
+
+test('public reports use ordered combat hits and distinguish both reasons Fool misses', () => {
+  for (const [sunDie,starPlan,reason] of [[1,null,'sole-attack-blocked'],[6,null,'breached'],[1,attack('sun'),'multiple-attackers']]) {
+    const s=strategy({dice:[sunDie,2,1]});
+    game.resolveStrategy(s,{sun:activate});
+    game.resolveCombat(s,{sun:attack('moon'),star:starPlan});
+    assert.equal(s.abilityOutcomes[0].reason,reason);
+    assert.equal(s.abilityOutcomes[0].triggered,reason==='sole-attack-blocked');
+  }
+  const s=strategy({dice:[2,2,1]});
+  game.resolveStrategy(s,{star:activate});
+  game.resolveCombat(s,{sun:attack('star')});
+  assert.match(s.abilityOutcomes[0].text,/星位.*1 点翻为 6 点.*防值 7.*日位的 4 攻被挡/);
+  const a=strategy({dice:[6,6,1]});
+  game.resolveStrategy(a,{star:activate});
+  game.resolveCombat(a,{star:attack('moon')});
+  assert.match(a.abilityOutcomes[0].text,/星位.*1 点翻为 6 点.*7 攻.*月位.*8 余防.*被格挡/);
 });

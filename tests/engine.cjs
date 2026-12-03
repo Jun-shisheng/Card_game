@@ -147,7 +147,7 @@ test('净化 and 暗流 settle alongside the three-defender penalty', () => {
   state.players[2].dark = 1;
   state.phase = 'strategy';
   game.resolveStrategy(state, {
-    sun: playCard(state, 'sun', 'purify', 'moon'),
+    moon: playCard(state, 'moon', 'purify'),
     star: playCard(state, 'star', 'darkflow', 'sun')
   });
   game.resolveCombat(state, {moon: attack('star')});
@@ -170,7 +170,7 @@ test('夺辉 and block rewards reflect the selected format; resolving twice is s
   }
 });
 
-test('concurrent winners tie and any darkness threshold takes precedence', () => {
+test('concurrent winners tie and a darkness threshold disqualifies only that seat', () => {
   const state = fixture([4, 5, 6]);
   state.phase = 'combat';
   state.players[0].light = state.players[1].light = 6;
@@ -179,7 +179,7 @@ test('concurrent winners tie and any darkness threshold takes precedence', () =>
   assert.equal(state.scoreChanges.sun.light, 1, 'settlement reports the net gain up to the victory threshold');
   assert.equal(state.scoreChanges.moon.light, 1);
   state.players[0].dark = 4;
-  assert.deepEqual(game.result(state), {type:'loss', roles:['sun']});
+  assert.deepEqual(game.result(state), {type:'win', roles:['moon']});
 });
 
 test('a full hand and a reshuffled discard conserve every card', () => {
@@ -189,8 +189,8 @@ test('a full hand and a reshuffled discard conserve every card', () => {
     for (const p of state.players) state.discard.push(...p.hand.splice(0, 1));
     game.startRound(state);
     const allCards = [...state.players.flatMap(p => p.hand), ...state.deck, ...state.discard];
-    assert.equal(allCards.length, 41);
-    assert.equal(new Set(allCards.map(c => c.id)).size, 41);
+    assert.equal(allCards.length, 53);
+    assert.equal(new Set(allCards.map(c => c.id)).size, 53);
     assert.ok(state.players.every(p => p.hand.length <= 5));
   }
 });
@@ -217,7 +217,7 @@ test('historical card-only independent-D6 benchmark, seeds 1–3000 per format (
           ['observe', game.resolveObserve], ['fortune', game.resolveFortune],
           ['strategy', game.resolveStrategy], ['combat', game.resolveCombat]
         ]) {
-          const plans = Object.fromEntries(game.roles.map(role => [role, game.ai(s, role, phase)]));
+          const plans = Object.fromEntries(game.activeRoles(s).map(role => [role, game.ai(s, role, phase)]));
           step(s, plans);
         }
       }
