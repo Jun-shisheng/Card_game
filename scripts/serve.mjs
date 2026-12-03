@@ -5,6 +5,12 @@ const production = process.argv.includes('--dist');
 const root = new URL(production ? '../dist/' : '../web/', import.meta.url);
 const assets = new Set(production ? ['index.html', 'players.html', 'characters.html'] : ['index.html', 'engine.js', 'art.js', 'tarot-art.js', 'night-sky.js', 'effects.js', 'vendor/cannon-es.js', 'dice-table.js', 'table-arrival.js', 'preview-match.js', 'preview-desk.js', 'preview-desk.css', 'cards.css', 'turns.css', 'character-turns.css', 'characters.css', 'style.css', 'table.js']);
 const types = { html:'text/html', css:'text/css', js:'application/javascript' };
+assets.add('puzzle.html');
+if (!production) {
+  assets.add('astral-strikes.js');
+  assets.add('puzzle.js');
+  assets.add('puzzle.css');
+}
 const port = Number(process.env.PORT || 5173);
 createServer(async (req, res) => {
   try {

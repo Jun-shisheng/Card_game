@@ -45,6 +45,89 @@ svg{display:block}
 .phase-track li.active span::before{content:"";display:inline-block;width:6px;height:6px;margin:0 7px 2px 1px;transform:rotate(45deg);background:#eccb89;box-shadow:0 0 7px #f0ca8636}
 .phase-track li.done{color:#c0c8be}
 .table-panel,.table-stage{position:relative}
+.table-flash{position:absolute;z-index:6;left:50%;top:46%;translate:-50% -50%;color:#fff0d4;pointer-events:none;text-align:center;font-family:var(--body,system-ui);font-variant-numeric:tabular-nums;isolation:isolate}
+.flash-caption,.fx-verdict small,.fx-land small{font-size:11px;line-height:1.3;letter-spacing:.14em}
+.fx-reveal{width:min(94%,580px);container-type:inline-size;top:49%;--ink:#13222c;--seal-windup:240ms}
+.flash-caption{position:relative;display:inline-flex;align-items:center;gap:8px;line-height:1.55;color:#f5e4bd;text-shadow:0 1px 4px #071018,0 0 9px #081321}
+.flash-caption::before,.flash-caption::after{content:"";width:clamp(13px,6vw,58px);height:1px;background:linear-gradient(90deg,transparent,#e4c68d)}
+.flash-caption::after{rotate:180deg}
+.flash-plates{display:flex;align-items:flex-start;justify-content:center;gap:clamp(4px,2.3vw,28px);margin-top:5px}
+.flash-plate{--edge:#f2c687;--spark:#fff1cc;--metal:#a37548;color:var(--edge);position:relative;isolation:isolate;display:grid;justify-items:center;grid-template-rows:auto auto auto;min-width:0;width:clamp(110px,12vw,164px);transform:translateY(calc(var(--arrival,0)*8px))}
+.flash-plate[data-role=moon]{--edge:#a9dbe6;--spark:#edfaff;--metal:#517e8a}
+.flash-plate[data-role=star]{--edge:#d6bded;--spark:#f9eaff;--metal:#877397}
+.flash-plate::after{content:"";position:absolute;z-index:-1;inset:auto -5% -7px;height:45%;background:radial-gradient(ellipse,#101c26 25%,#101c26c9 49%,transparent 72%)}
+.flash-plate .seal-art{width:100%;display:block;overflow:visible;filter:drop-shadow(0 3px 6px #06131cb5)}
+.flash-plate strong{position:relative;margin-top:-1px;font:600 clamp(19px,2vw,30px)/1.17 var(--display,serif);color:var(--spark);letter-spacing:.15em;text-indent:.15em;text-shadow:0 2px 3px #091521}
+.flash-plate small{margin-top:4px;color:#f6e8cf;font:550 clamp(10px,.93vw,13px)/1.35 var(--body,system-ui);white-space:nowrap;letter-spacing:.09em;text-shadow:0 1px 4px #07121c}
+.dial-glass{fill:#152731;fill-opacity:.96;stroke:currentColor;stroke-width:1.2;animation:astrolabe-glass 445ms ease-in-out both}
+.dial-index{animation:astrolabe-index 475ms cubic-bezier(.45,.03,.2,1) both}
+.dial-probe{animation:astrolabe-probe 480ms ease-in-out both}
+.seal-impression,.flash-plate strong,.flash-plate::after{animation:astrolabe-develop 180ms ease-in-out var(--seal-windup) both}
+.flash-plate small{animation:astrolabe-develop 140ms ease-in-out 100ms both}
+.engrave-fine{fill:none;stroke:currentColor;stroke-width:.9;opacity:.83}
+.transit-shadow{animation:astrolabe-transit 1040ms cubic-bezier(.35,0,.24,1) both}
+.transit-glint{animation:astrolabe-glint 940ms both}
+.plate-half{transform-box:view-box;transform-origin:center;animation:astrolabe-shear 1050ms both}
+.half-west{--drift:-4.5px;--lift:-2.5px;--tilt:-9deg}
+.half-east{--drift:4.5px;--lift:2.5px;--tilt:8deg}
+.shatter-splinters{transform-origin:center;animation:astrolabe-splinters 1140ms ease-out both}
+.cut-trace{stroke-dasharray:1 1;animation:astrolabe-cut 940ms both}
+.orbit-arm{animation:astrolabe-arm 1180ms cubic-bezier(.17,.69,.12,1) both}
+.orbit-die{animation:astrolabe-die 1070ms cubic-bezier(.25,.72,.24,1) both}
+.falling-chip{animation:astrolabe-chip 850ms ease-out both}
+.stake-blade{animation:astrolabe-stake 980ms both}
+.thorn-grow{transform-origin:0 13px;animation:astrolabe-crown 920ms cubic-bezier(.12,.6,.19,1) both}
+.severed-ray{animation:astrolabe-thread 1030ms both}
+.shear-upper,.shear-lower{animation:astrolabe-snips 940ms both}
+.shear-upper{--snip:-25deg}.shear-lower{--snip:20deg}
+.bell-ring{transform-origin:0 -22px;animation:astrolabe-bell 950ms both}
+.echo-wave{animation:astrolabe-echo 1130ms both;transform-origin:center}
+.stamp-plate{--plate-gold:var(--edge);--plate-light:var(--spark);--plate-tone:var(--metal);--plate-ink:var(--ink);animation:astrolabe-imprint 800ms ease-out both}
+.tarot-sigil{color:var(--spark);transform-origin:center}
+.tarot-sigil.magician{animation:astrolabe-flip 920ms ease-out both}
+.tarot-sigil.fool{animation:astrolabe-step 800ms both}
+.tarot-sigil.temperance{animation:astrolabe-poise 1050ms both}
+.fx-reveal .seal-impression *{animation-delay:var(--seal-windup)}
+.seal-impression :is(.shatter-splinters,.orbit-arm,.echo-wave){animation-duration:950ms}
+@keyframes astrolabe-glass{0%{fill-opacity:.06}52%{fill-opacity:.24}100%{fill-opacity:.96}}
+@keyframes astrolabe-develop{from{opacity:0}to{opacity:1}}
+@keyframes astrolabe-probe{0%{transform:rotate(-56deg);opacity:.35}52%{opacity:.76}100%{transform:rotate(0);opacity:0}}
+@keyframes astrolabe-index{from{transform:rotate(-56deg)}to{transform:rotate(0)}}
+@keyframes astrolabe-transit{0%,9%{transform:translate(55px,-5px)}75%{transform:translate(10px,-4px)}100%{transform:translate(5px,-3px)}}
+@keyframes astrolabe-glint{0%,48%{opacity:0}68%{opacity:1}100%{opacity:.62}}
+@keyframes astrolabe-shear{0%,34%{transform:none}48%{transform:translate(var(--drift),var(--lift)) rotate(var(--tilt))}66%{transform:translate(calc(var(--drift)*.82),var(--lift)) rotate(var(--tilt))}100%{transform:translate(var(--drift),var(--lift)) rotate(var(--tilt))}}
+@keyframes astrolabe-splinters{0%,30%{opacity:0;transform:scale(.3)}47%{opacity:1}100%{opacity:0;transform:scale(2.2)}}
+@keyframes astrolabe-cut{0%,20%{stroke-dashoffset:1;opacity:0}39%{opacity:1}60%{stroke-dashoffset:0}100%{stroke-dashoffset:0;opacity:.24}}
+@keyframes astrolabe-arm{from{transform:rotate(-145deg)}to{transform:rotate(25deg)}}
+@keyframes astrolabe-die{from{transform:translate(-9px,6px) rotate(-102deg)}to{transform:none}}
+@keyframes astrolabe-chip{0%,8%{transform:translateY(-19px)}37%{transform:none}47%{transform:translateY(-4px)}65%,100%{transform:none}}
+@keyframes astrolabe-stake{0%,32%{transform:translate(8px,-18px);opacity:0}43%{opacity:1}58%{transform:translate(-2px,3px)}76%,100%{transform:none}}
+@keyframes astrolabe-crown{0%,8%{transform:scale(.58,.24)}67%{transform:scale(1.05,1.12)}100%{transform:none}}
+@keyframes astrolabe-thread{0%,36%{transform:none}100%{transform:translate(4px,5px) rotate(12deg)}}
+@keyframes astrolabe-snips{0%,13%{transform:rotate(var(--snip))}46%,62%{transform:rotate(0)}100%{transform:rotate(calc(var(--snip)*.25))}}
+@keyframes astrolabe-bell{0%{transform:rotate(-22deg)}28%{transform:rotate(23deg)}53%{transform:rotate(-12deg)}73%{transform:rotate(6deg)}100%{transform:none}}
+@keyframes astrolabe-echo{0%,20%{opacity:0;transform:scale(.5)}38%{opacity:1}65%{opacity:.16;transform:scale(1.07)}76%{opacity:.83;transform:scale(.85)}100%{opacity:.43;transform:scale(1.12)}}
+@keyframes astrolabe-imprint{from{transform:scale(.75) rotate(-6deg);opacity:.36}to{transform:none;opacity:1}}
+@keyframes astrolabe-flip{0%{transform:scaleX(-1)}48%{transform:scaleX(.03)}100%{transform:scaleX(1)}}
+@keyframes astrolabe-step{0%{transform:translate(-13px,8px) rotate(-17deg)}62%{transform:translate(2px,-3px) rotate(5deg)}100%{transform:none}}
+@keyframes astrolabe-poise{0%{transform:rotate(22deg)}48%{transform:rotate(-12deg)}75%{transform:rotate(4deg)}100%{transform:none}}
+.fx-land{top:70%;display:grid;gap:3px;justify-items:center;padding:5px 18px 8px;white-space:nowrap;color:#f2dfb7;background:linear-gradient(90deg,transparent,#10212cf7 15%,#10212cf7 85%,transparent)}
+.fx-land::before,.fx-land::after{content:"";position:absolute;width:100%;height:1px;left:0;background:linear-gradient(90deg,transparent,#c9b37e 22%,#c9b37e 78%,transparent)}
+.fx-land::before{top:0}.fx-land::after{bottom:0}
+.fx-land>div{display:flex;align-items:center}
+.land-reading{display:flex;align-items:center;gap:3px;padding:0 9px;color:#efc780}
+.land-reading+.land-reading{border-left:1px solid #baa3736b}
+.land-reading[data-role=moon]{color:#b6e5f3}.land-reading[data-role=star]{color:#dac4ed}
+.land-reading i{display:grid;place-items:center;width:15px;height:15px;animation:astrolabe-index 710ms cubic-bezier(.17,.7,.2,1) both}
+.land-reading i svg{width:100%;height:100%}.land-reading>span{font-size:11px}.land-reading b{font:600 21px/1.1 Georgia,serif}
+.fx-verdict{--glow:#f4b082;top:67%;display:grid;justify-items:center;align-items:center;min-width:154px;padding:8px 23px;color:var(--glow);background:linear-gradient(90deg,transparent,#0c1b26ed 18%,#0c1b26ed 82%,transparent)}
+.fx-verdict.block{--glow:#b4eafa}.fx-verdict::before,.fx-verdict::after{content:"";position:absolute;width:90%;height:1px;background:linear-gradient(90deg,transparent,var(--glow),transparent);left:5%;top:0}.fx-verdict::after{top:auto;bottom:0}
+.fx-verdict b{font:650 clamp(24px,2.85vw,39px)/1.18 var(--display,serif);letter-spacing:.16em;text-indent:.16em}.fx-verdict small{color:#f2e6cd;white-space:nowrap}.fx-verdict span{font:600 13px/1.4 var(--body,system-ui)}
+.fx-standoff,.fx-verdict.standoff{--glow:#cebddc;top:48%}
+.fx-verdict.standoff svg{width:54px;height:54px;stroke:var(--glow);fill:#192732;position:absolute;left:50%;bottom:calc(100% + 3px);translate:-50% 0}
+.iris-leaf{animation:astrolabe-iris 780ms ease-out both}
+@keyframes astrolabe-iris{from{transform:rotate(-22deg) translateY(-3px)}to{transform:none}}
+@media(max-width:540px){.flash-plates{gap:3px}.flash-plate{width:min(27vw,112px)}.fx-reveal{width:96%}.flash-plate:only-child{width:130px}.fx-land{padding:4px 6px 6px}.land-reading{padding:0 6px}}
 .person-paper.flying-arcana{position:fixed;z-index:12;pointer-events:none;transform-origin:center;box-shadow:0 6px 18px #050a1250;overflow:hidden}
 .person-paper.flying-arcana::after{content:none}
 .table-stage{isolation:isolate;padding-bottom:22px}
@@ -97,10 +180,14 @@ svg{display:block}
 .seat[data-place="near"] .seat-name small{color:var(--seat)}
 .seat[data-place="near"] .seat-die{margin-left:4px;padding-left:12px;border-left:1px solid #8c9b9d40}
 .seat-action{position:absolute;bottom:calc(100% + 3px);left:50%;transform:translateX(-50%);padding:1px 8px;color:#f5eccf;border-radius:4px;background:#172735ec;font-size:11px;white-space:nowrap}
+.seat[data-out="true"] .seat-portrait,.seat[data-out="true"] .seat-die,.seat[data-out="true"] .seat-character{opacity:.48;filter:grayscale(.8)}
+.seat[data-out="true"] .seat-action{color:#e5c7c3;background:#39292df2}
 .seat-pick{position:absolute;inset:0;pointer-events:auto;border:0;border-radius:inherit;background:transparent;padding:0}
 .seat:has(.seat-pick:hover),.seat[data-picked="true"],.seat.aimed-at{border-color:var(--seat);box-shadow:inset 0 0 0 1px rgba(var(--seatrgb),.29),0 0 14px rgba(var(--seatrgb),.20)}
 .seat[data-active="true"] .seat-portrait{outline:1px solid var(--seat);outline-offset:2px}
-.releasing .seat-portrait,.tipped .seat-die{animation:seat-pulse .4s ease-out 2}
+.releasing .seat-portrait{animation:seat-draw .48s ease-in-out both}
+@keyframes seat-draw{0%{transform:scale(1);filter:brightness(1)}70%{transform:scale(.96);filter:brightness(1.12)}100%{transform:scale(1);filter:brightness(1)}}
+.tipped .seat-die{animation:seat-pulse .4s ease-out 2}
 @keyframes seat-pulse{45%{transform:scale(1.1);filter:brightness(1.4)}}
 .below-table{display:grid;grid-template-columns:minmax(180px,1fr) minmax(315px,1.85fr) minmax(245px,1.1fr);grid-template-areas:"note hand command";gap:clamp(16px,2.2vw,38px);align-items:start;padding:14px clamp(0px,1vw,18px) 0}
 .hand-panel{grid-area:hand;min-width:0}

@@ -69,6 +69,8 @@
 .casting-footer {display:flex;align-items:center;gap:12px;border-top:1px solid var(--rule);padding-top:16px}
 .sheet .casting-footer p {margin:0;font-size:13px;color:#bdc8c8}
 .casting-actions {display:flex;flex-wrap:wrap;gap:8px;margin-left:auto}
+.puzzle-link {color:var(--gold);font-size:14px;text-underline-offset:4px;padding-block:7px}
+.puzzle-link:focus-visible {outline:2px solid var(--gold);outline-offset:3px}
 .sheet .casting-actions button:not(#close) {min-height:42px;padding-inline:17px}
 .sheet .casting-actions .secondary {background:transparent}
 .sheet .restart-note {color:var(--muted);font-size:12px;margin:6px 0 0}

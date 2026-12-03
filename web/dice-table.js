@@ -10,6 +10,7 @@
   const DIE_GROUP=1, FLOOR_GROUP=2, RAIL_GROUP=4;
   const roles = ['sun', 'moon', 'star'];
   const places=['near','left','right'];
+  const windupDuration=entries=>entries.length===1?350:450;
   const defaults={near:'sun',left:'moon',right:'star'};
   let seats={...defaults};
   const slotFor=(order,seat)=>places.find(p=>order[p]===seat);
@@ -354,7 +355,6 @@
     shadowTile=tile;return tile;
   }
   const keyLight=V(-.66,.77,-.18).unit();
-  const trailCorners=SIGNS.flatMap(x=>SIGNS.flatMap(y=>SIGNS.map(z=>V(x,y,z).scale(HALF*.94))));
   function makeShow(frames,result,previous) {
     const strongest=result.events.filter(e=>e.kind==='dice'&&e.speed>4).sort((a,b)=>b.speed-a.speed)[0];
     const hits=[];
@@ -380,13 +380,13 @@
       const length=Math.hypot(nx,nz)||1;
       nx/=length;nz/=length;
       const bearing=Math.atan2(nz,nx);
-      const n=e.kind==='floor'?0:Math.round(energy*(major?12:7));
+      const n=e.kind==='floor'?0:Math.round(energy*(major?16:7));
       const particles=Array.from({length:n},(_,i)=>{
         const tangent=(i%2===0?1:-1)*Math.PI/2;
         const a=bearing+tangent*(e.kind==='wall'?.75:1)+(random()-.5)*1.35;
         const speed=(3.2+random()*5.8)*(.56+.44*energy);
         return {vx:Math.cos(a)*speed,vz:Math.sin(a)*speed,vy:1.3+random()*2.7,
-          duration:.10+random()*.13,seat:e.seats[i%e.seats.length]};
+          duration:.15+random()*(major?.25:.12),size:.045+random()*.075,spin:8+random()*14,seat:e.seats[i%e.seats.length]};
       });
       hits.push({e,major,energy,nx,nz,particles});
     }
@@ -576,12 +576,12 @@
         ctx.strokeStyle='rgba(202,222,223,.39)';ctx.lineWidth=Math.max(.65,viewUnit()*.016);ctx.stroke();
       }
     }
-    function groundMark(d) {
+    function groundMark(d,opacity=1) {
       const p=project({x:d.x+.40*d.y,y:.004,z:d.z+.29*d.y});
       const altitude=Math.max(0,d.y-HALF),radius=p.scale*(HALF*2.05+altitude*.24);
-      ctx.globalAlpha=1/(1+altitude*.65);
+      ctx.globalAlpha=opacity/(1+altitude*.65);
       ctx.drawImage(softShadow(),p.x-radius,p.y-radius*up,radius*2,radius*2*up);
-      ctx.globalAlpha=1;
+      ctx.globalAlpha=opacity;
       if(altitude>HALF*1.2)return;
       const q=Q(d.q),contact=(1-altitude/(HALF*1.2))**2;
       ctx.save();ctx.beginPath();
@@ -649,69 +649,91 @@
       }
       ctx.globalAlpha=clamp(strength,0,1);ctx.drawImage(tile,x-rx,y-ry,rx*2,ry*2);ctx.globalAlpha=1;
     }
+    // Keep the width of the wake in table units so all three seats see the
+    // same engraving when the camera rotates. Every spine sample is a real pose.
+    function drawWake(show,index,body,exposure) {
+      const first=Math.max(0,index-10), spine=[];
+      const die=show.frames[index][body], palette=emission[die.seat];
+      for(let frame=first;frame<=index;frame++){
+        const d=show.frames[frame][body];
+        const before=show.frames[Math.max(first,frame-1)][body];
+        const after=show.frames[Math.min(index,frame+1)][body];
+        const dx=after.x-before.x,dz=after.z-before.z,length=Math.hypot(dx,dz);
+        if(length<.005)continue;
+        spine.push({x:d.x,y:d.y,z:d.z,nx:-dz/length,nz:dx/length});
+      }
+      if(spine.length<3)return;
+      function edge(widthAt) {
+        return spine.map((v,i)=>{
+          const offset=widthAt(i/(spine.length-1));
+          return project({x:v.x+v.nx*offset,y:v.y,z:v.z+v.nz*offset});
+        });
+      }
+      const core=edge(()=>0), tail=core[0],head=core[core.length-1];
+      if(Math.hypot(head.x-tail.x,head.y-tail.y)<head.scale*.75)return;
+      function stroke(points,weight,width,style) {
+        ctx.globalAlpha=weight*exposure;ctx.strokeStyle=style;ctx.lineWidth=Math.max(.65,head.scale*width);
+        ctx.beginPath();points.forEach((v,i)=>i?ctx.lineTo(v.x,v.y):ctx.moveTo(v.x,v.y));ctx.stroke();
+      }
+      function ribbon(left,right,weight) {
+        path(left.concat(right.slice().reverse()));ctx.globalAlpha=weight*exposure;
+        ctx.fillStyle=taper;ctx.fill();
+      }
+      const taper=ctx.createLinearGradient(tail.x,tail.y,head.x,head.y);
+      taper.addColorStop(0,'rgba('+palette.rgb+',0)');
+      taper.addColorStop(.24,'rgba('+palette.rgb+',.63)');
+      taper.addColorStop(.80,palette.tint);taper.addColorStop(1,palette.core);
+      ctx.save();ctx.globalCompositeOperation='screen';ctx.lineJoin='round';ctx.lineCap='round';
+      const swell=u=>Math.sin(Math.PI*u)*(.25+.75*u);
+      if(die.seat==='sun'){
+        // The outer solar prominences fold back into one broad gold filament.
+        for(const sign of [-1,1]){
+          const corona=edge(u=>sign*(.34*u+swell(u)*(.69+.18*Math.sin(TAU*u))));
+          const inner=edge(u=>sign*(.23*u+.16*swell(u)));
+          ribbon(corona,inner,.43);stroke(corona,.85,.038,taper);
+          stroke(inner,.85,.050,taper);
+        }
+        stroke(core,.60,.095,taper);
+      }else if(die.seat==='moon'){
+        // Alternating crescents have one sharp horn and a silver leading edge.
+        for(const sign of [-1,1]){
+          const rim=edge(u=>sign*(.12*u+.88*swell(u)));
+          const inside=edge(u=>sign*(.12*u+.28*swell(u)));
+          ribbon(rim,inside,.73);stroke(rim,1,.032,taper);
+        }
+      }else{
+        const chain=edge(u=>Math.sin(u*Math.PI*3)*swell(u)*.63);
+        const nodes=[0,.28,.55,.77,1].map(u=>chain[Math.round(u*(chain.length-1))]);
+        stroke(nodes,.92,.044,taper);
+        for(let i=1;i<nodes.length-1;i++){
+          const node=nodes[i],r=head.scale*(i===2?.12:.074);
+          ctx.globalAlpha=(.48+.16*i)*exposure;ctx.fillStyle=palette.core;
+          ctx.beginPath();ctx.moveTo(node.x,node.y-r*1.45);ctx.lineTo(node.x+r*.27,node.y-r*.27);
+          ctx.lineTo(node.x+r,node.y);ctx.lineTo(node.x+r*.27,node.y+r*.27);
+          ctx.lineTo(node.x,node.y+r*1.45);ctx.lineTo(node.x-r*.27,node.y+r*.27);
+          ctx.lineTo(node.x-r,node.y);ctx.lineTo(node.x-r*.27,node.y-r*.27);
+          ctx.closePath();ctx.fill();
+        }
+      }
+      ctx.restore();
+    }
     function afterimages(show,t){
       const index=Math.min(show.frames.length-1,Math.floor(t*60));
       if(index<2)return;
       const current=show.frames[index],prior=show.frames[index-1];
       for(let i=0;i<current.length;i++){
-        const d=current[i],p=project(d),last=project(prior[i]);
-        const dx=p.x-last.x,dy=p.y-last.y,distance=Math.hypot(dx,dy);
-        const speed=distance/(p.scale*HALF*2)*60;
-        const dot=d.q.reduce((sum,v,j)=>sum+v*prior[i].q[j],0);
-        const angular=120*Math.acos(Math.min(1,Math.abs(dot)));
-        const exposure=clamp(Math.max((speed-6)/18,(angular-12)/48),0,1);
-        if(exposure<.03)continue;
-        // Long-exposure highlights trace two real corners through their previous poses.
-        if(exposure>.20&&distance>.25){
-          const q=Q(d.q),center=V(d.x,d.y,d.z);
-          let lo=Infinity,hi=-Infinity,left,right;
-          for(const corner of trailCorners){
-            const tip=project(q.vmult(corner).vadd(center));
-            const side=(tip.y-p.y)*dx-(tip.x-p.x)*dy;
-            if(side<lo){lo=side;left=corner;}
-            if(side>hi){hi=side;right=corner;}
-          }
-          const samples=show.frames.slice(Math.max(0,index-4),index+1).map(frame=>{
-            const a=frame[i];return {q:Q(a.q),center:V(a.x,a.y,a.z)};
-          });
-          ctx.save();ctx.lineCap='round';ctx.lineJoin='round';ctx.globalCompositeOperation='screen';
-          for(const corner of [left,right]){
-            const points=samples.map(sample=>project(sample.q.vmult(corner).vadd(sample.center)));
-            const first=points[0],end=points[points.length-1];
-            if(Math.hypot(first.x-end.x,first.y-end.y)<1)continue;
-            const grad=ctx.createLinearGradient(first.x,first.y,end.x,end.y);
-            grad.addColorStop(0,'rgba('+emission[d.seat].rgb+',0)');
-            grad.addColorStop(.58,emission[d.seat].tint);
-            grad.addColorStop(1,emission[d.seat].core);
-            ctx.strokeStyle=grad;ctx.beginPath();ctx.moveTo(first.x,first.y);
-            for(const k of points.slice(1))ctx.lineTo(k.x,k.y);
-            ctx.lineWidth=Math.max(1.3,p.scale*.085);ctx.globalAlpha=.18*exposure;ctx.stroke();
-            ctx.lineWidth=Math.max(.7,p.scale*.025);ctx.globalAlpha=.62*exposure;ctx.stroke();
-          }
-          ctx.restore();
-        }
-        for(let offset=2;offset>=1;offset--){
-          const old=show.frames[index-offset][i],ghost=project(old);
-          if(Math.hypot(ghost.x-p.x,ghost.y-p.y)>p.scale*HALF*3.5)continue;
-          ctx.globalAlpha=(offset===2?.055:.14)*exposure;
-          ctx.fillStyle=materials[d.seat][0];
-          const q=Q(old.q),center=V(old.x,old.y,old.z);
-          const camera=cameraPoint.vsub(center);
-          for(const face of faces){
-            if(q.vmult(face.n).dot(camera)<=0)continue;
-            path(face.ghost.map(v=>project(q.vmult(v).vadd(center))));
-            ctx.fill();
-          }
-        }
+        const d=current[i],last=prior[i];
+        const speed=60*Math.hypot(d.x-last.x,d.z-last.z,d.y-last.y);
+        const exposure=clamp((speed-4.5)/13.5,0,1);
+        if(exposure>.025)drawWake(show,index,i,exposure);
       }
-      ctx.globalAlpha=1;
     }
     function struckRail(e,q,seat) {
       const sideX=Math.abs(Math.abs(e.x)-W)<Math.abs(Math.abs(e.z)-D);
       const plane=sideX?W:D,along=sideX?D:W;
       const edge=Math.sign(sideX?e.x:e.z)*(plane+.07),center=sideX?e.z:e.x;
       const at=v=>project({x:sideX?edge:v,y:.215,z:sideX?v:edge});
-      const spread=.18+1.55*(1-(1-q)**2);
+      const spread=.18+(1.05+clamp(e.speed/15,0,1.5))*(1-(1-q)**2);
       const middle=at(clamp(center,-along,along));
       ctx.save();ctx.globalAlpha=(1-q)**1.6*clamp(e.speed/12,.14,.72);
       for(const sign of [-1,1]){
@@ -722,20 +744,65 @@
         line.addColorStop(1,'rgba('+emission[seat].rgb+',0)');
         ctx.strokeStyle=line;ctx.lineWidth=Math.max(.9,middle.scale*.062*(1-q)+.4);
         ctx.beginPath();ctx.moveTo(middle.x,middle.y);ctx.lineTo(end.x,end.y);ctx.stroke();
+        // Successive scale divisions ignite as the impulse travels along this rail.
+        if(e.speed>7){
+          ctx.strokeStyle=emission[seat].core;ctx.lineWidth=Math.max(.8,middle.scale*.031);
+          ctx.beginPath();
+          for(let k=1;k<=8;k++){
+            const offset=k*.23;if(offset>spread)break;
+            const alongRail=center+sign*offset;
+            if(Math.abs(alongRail)>along)break;
+            const base=at(alongRail),h=k%3===0?.33:.16;
+            const top=project({x:sideX?edge:alongRail,z:sideX?alongRail:edge,y:.215+h*(1-q)});
+            ctx.moveTo(base.x,base.y);ctx.lineTo(top.x,top.y);
+          }
+          ctx.stroke();
+        }
+      }
+      ctx.restore();
+    }
+    function contactDial(hit,q) {
+      const {e,energy}=hit;
+      const center=project(e), bearing=Math.atan2(hit.nz,hit.nx);
+      const ease=1-(1-q)**3, radius=.28+(.90+energy*1.25)*ease;
+      const intensity=Math.min(1,q*26+.3)*(1-q)**.83*(.38+.62*energy);
+      const point=(a,r)=>project({x:e.x+r*Math.cos(a),y:e.y,z:e.z+r*Math.sin(a)});
+      const arc=(from,to,r,n)=>{
+        for(let k=0;k<=n;k++){
+          const p=point(from+(to-from)*k/n,r);
+          if(k===0)ctx.moveTo(p.x,p.y);else ctx.lineTo(p.x,p.y);
+        }
+      };
+      ctx.save();ctx.lineCap='butt';
+      for(const [i,seat] of e.seats.entries()){
+        const axis=bearing+Math.PI*i, material=emission[seat];
+        const sweep=axis+(1-ease)*.56;
+        ctx.globalAlpha=intensity;ctx.strokeStyle=material.core;ctx.lineWidth=Math.max(.9,center.scale*.043);
+        ctx.beginPath();arc(sweep-1.38,sweep-.17,radius,15);arc(sweep+.17,sweep+1.38,radius,15);ctx.stroke();
+        ctx.strokeStyle=material.tint;ctx.lineWidth=Math.max(.8,center.scale*.021);
+        ctx.beginPath();arc(axis-1.22,axis+1.22,radius*.88,24);
+        for(let k=-6;k<=6;k++){
+          const theta=axis+k*.217;
+          const outer=point(theta,radius*1.06),inner=point(theta,radius*(k%3===0?.86:.98));
+          ctx.moveTo(inner.x,inner.y);ctx.lineTo(outer.x,outer.y);
+        }
+        ctx.stroke();
+        const pointer=[point(axis,radius*1.23),point(axis-.07,radius*1.08),point(axis+.07,radius*1.08)];
+        path(pointer);ctx.fillStyle=material.core;ctx.fill();
       }
       ctx.restore();
     }
     function impact(hit,age,foreground) {
       const {e,energy,particles}=hit;
-      const duration=hit.major?.27:e.kind==='wall'?.23:.20;
+      const duration=hit.major?.47:e.kind==='wall'?.33:.25;
       if(age<0||age>duration)return;
       const q=age/duration,fade=(1-q)**2,seat=e.seats[0];
       ctx.save();
       if(foreground){
         const p=project(e);
-        if(e.kind!=='floor'&&age<.072&&energy>.22){
-          const flash=(1-age/.072)**2;
-          const reach=p.scale*(.13+.28*energy)*(hit.major?1.35:1);
+        if(e.kind!=='floor'&&age<.10&&energy>.22){
+          const flash=(1-age/.10)**1.5;
+          const reach=p.scale*(.23+.57*energy)*(hit.major?1.52:1);
           const n=e.normal??{x:hit.nx,y:0,z:hit.nz};
           const normal=project({x:e.x+n.x,y:e.y+n.y,z:e.z+n.z});
           ctx.save();ctx.translate(p.x,p.y);ctx.rotate(Math.atan2(normal.y-p.y,normal.x-p.x)+Math.PI/2);
@@ -750,32 +817,21 @@
         for(const k of particles){
           if(age>=k.duration)continue;
           const pos=t=>project({x:e.x+k.vx*t,z:e.z+k.vz*t,y:Math.max(.014,e.y+k.vy*t-9*t*t)});
-          const head=pos(age),tail=pos(Math.max(0,age-.027));
-          ctx.globalAlpha=(1-age/k.duration)*(.4+energy*.46);
-          ctx.strokeStyle=emission[k.seat].core;ctx.lineWidth=Math.max(.85,p.scale*.024);
-          ctx.beginPath();ctx.moveTo(tail.x,tail.y);ctx.lineTo(head.x,head.y);ctx.stroke();
+          const head=pos(age),tail=pos(Math.max(0,age-.038));
+          const fade=1-age/k.duration,dx=head.x-tail.x,dy=head.y-tail.y;
+          const angle=Math.atan2(dy,dx)+age*k.spin, size=p.scale*k.size*(.4+.6*fade);
+          ctx.strokeStyle=emission[k.seat].tint;ctx.lineWidth=Math.max(.8,size*.48);
+          ctx.globalAlpha=fade*.62;ctx.beginPath();ctx.moveTo(tail.x,tail.y);ctx.lineTo(head.x,head.y);ctx.stroke();
+          ctx.globalAlpha=fade*(.45+energy*.51);ctx.fillStyle=emission[k.seat].core;
+          ctx.save();ctx.translate(head.x,head.y);ctx.rotate(angle);
+          ctx.beginPath();ctx.moveTo(size*1.4,0);ctx.lineTo(-size*.85,size*.55);ctx.lineTo(-size*.4,-size*.52);ctx.closePath();ctx.fill();ctx.restore();
         }
       }else{
         if(e.kind==='wall')struckRail(e,q,seat);
+        if(hit.major && e.kind==='dice')contactDial(hit,q);
         path(squareCorners(0,0));ctx.clip();
         const soil=project({x:e.x,y:.008,z:e.z}),radius=soil.scale*HALF*(1.0+.95*energy);
         glow(soil.x,soil.y,radius*(1+q*.75),radius*.76,seat,fade*(.10+energy*.55));
-        if(hit.major&&energy>.40){
-          const r=.19+(1-(1-q)**2)*1.38;
-          const orientation=Math.atan2(hit.nz,hit.nx);
-          ctx.globalAlpha=.63*fade*energy;ctx.lineWidth=Math.max(.7,soil.scale*.031*(1-q));
-          // A broken reflection spreads across the felt on either side of the contact.
-          for(const side of [0,Math.PI]){
-            ctx.strokeStyle=emission[e.seats[side===0?1:0]].core;
-            ctx.beginPath();
-            for(let j=0;j<=12;j++){
-              const angle=orientation+side+(j/12-.5)*1.93;
-              const k=project({x:e.x+r*Math.cos(angle),y:.012,z:e.z+r*Math.sin(angle)});
-              if(j===0)ctx.moveTo(k.x,k.y);else ctx.lineTo(k.x,k.y);
-            }
-            ctx.stroke();
-          }
-        }
       }
       ctx.restore();
     }
@@ -794,7 +850,34 @@
       }
       ctx.restore();
     }
-    function paint(dice, show, t) {
+    function windupMarks(launches,progress) {
+      // Pin each set of graduations to the actual throw line on the felt.
+      const ease=progress*progress*(3-2*progress);
+      const ink=Math.min(1,progress/.32)*(1-Math.max(0,(progress-.86)/.14)*.68);
+      ctx.save();ctx.lineCap='round';ctx.lineJoin='round';
+      for(const l of launches){
+        const edgeTime=(start,velocity,limit)=>Math.abs(start)>limit?(Math.sign(start)*limit-start)/velocity:0;
+        const crossing=Math.max(edgeTime(l.x,l.vx,W-.44),edgeTime(l.z,l.vz,D-.44));
+        const x=l.x+l.vx*crossing,z=l.z+l.vz*crossing,len=Math.hypot(l.vx,l.vz);
+        const nx=l.vx/len,nz=l.vz/len,glint=emission[l.seat];
+        const point=(forward,across)=>project({x:x+nx*forward-nz*across,y:.022,z:z+nz*forward+nx*across});
+        const stroke=(points,color,weight,alpha)=>{
+          ctx.strokeStyle=color;ctx.lineWidth=Math.max(.8,unit*weight);ctx.globalAlpha=alpha*ink;
+          ctx.beginPath();points.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.stroke();
+        };
+        const reach=.12+.34*ease;
+        for(const sign of [-1,1]){
+          const gap=.19+.48*(1-ease);
+          const wing=(step,ahead=0)=>point(.19-.48*step**2+ahead,sign*(gap+.76*step));
+          stroke(Array.from({length:13},(_,i)=>wing(i/12)),glint.tint,.041,.84);
+          for(let i=0;i<=4;i++)stroke([wing(i/4),wing(i/4,i%2===0?-.13:-.075)],glint.core,.024,.72);
+        }
+        stroke([point(-.21,0),point(reach,0)],glint.core,.048,.85);
+        stroke([point(reach-.16,-.13),point(reach,0),point(reach-.16,.13)],glint.core,.032,.88);
+      }
+      ctx.restore();
+    }
+    function paint(dice, show, t,windup) {
       if(!ctx||!width||!height)return;
       ctx.clearRect(0,0,width,height);
       ctx.save();
@@ -816,24 +899,35 @@
         if(strongest)ctx.translate(kickX,kickY);
       }
       drawSquare();
+      if(windup)windupMarks(windup.launches,windup.progress);
       if(show){
         ctx.save();ctx.globalCompositeOperation='screen';
         for(const hit of show.hits)impact(hit,t-hit.e.time,false);
         ctx.restore();
       }
       ctx.save();path(squareCorners(0,0));ctx.clip();
-      for(const die of dice)groundMark(die);
+      for(const die of dice){
+        const opacity=windup?.seats.includes(die.seat)?1-windup.progress:1;
+        groundMark(die,opacity);
+      }
       ctx.restore();
       if(show)afterimages(show,t);
       const ordered=[...dice].sort((a,b)=>(a.y-b.y)*up+((a.x-b.x)*sinYaw+(a.z-b.z)*cosYaw)*front);
-      ordered.forEach(drawOne);
+      if(windup){
+        ctx.save();
+        for(const die of ordered){
+          ctx.globalAlpha=windup.seats.includes(die.seat)?1-windup.progress:1;
+          drawOne(die);
+        }
+        ctx.restore();
+      }else ordered.forEach(drawOne);
       drawFrontGlass();
       if(show){
         ctx.save();ctx.globalCompositeOperation='screen';ctx.lineCap='round';
         for(const hit of show.hits)impact(hit,t-hit.e.time,true);
         ctx.restore();
         if(t>=show.time)marks(dice,show.marks,1);
-      }else marks(dice,finalMarks,1);
+      }else if(!windup)marks(dice,finalMarks,1);
       ctx.restore();
     }
     function inView(die) {
@@ -862,13 +956,13 @@
   }
   function liveViews(){return extraViews.length?extraViews:mainView?[mainView]:[];}
   function repaint(){
-    const {dice,show,t}=lastFrame,order=show?.seats??lastThrow?.seats??seats;
+    const {dice,show,t,windup}=lastFrame,order=windup?.order??show?.seats??lastThrow?.seats??seats;
     for(const view of liveViews()){
-      view.setCamera(order);view.paint(dice,show,t);
+      view.setCamera(order);view.paint(dice,show,t,windup);
     }
   }
-  function render(dice,show=null,t=0){
-    lastFrame={dice,show,t};repaint();
+  function render(dice,show=null,t=0,windup=null){
+    lastFrame={dice,show,t,windup};repaint();
   }
   function watchViews(){
     observer?.disconnect();
@@ -930,7 +1024,7 @@
     updateLabel();render(rest);
   }
   function reset(){cancel();rest=[];lastThrow=null;finalMarks=[];updateLabel();render(rest);}
-  function showReady() {
+  function showReady(activeSeats) {
     // Display pieces on the felt before the cast. They have no scored faces or physics state.
     if(playback||rest.length)return;
     const showcase=[
@@ -938,7 +1032,7 @@
       {seat:seats.left,x:-1.06,z:-.48,face:2,yaw:.31},
       {seat:seats.right,x:1.03,z:-.68,face:3,yaw:-.43}
     ];
-    render(showcase.map(d=>({...d,y:HALF,q:arr(poseFor(d.face,d.yaw))})));
+    render(showcase.filter(d=>!activeSeats||activeSeats.includes(d.seat)).map(d=>({...d,y:HALF,q:arr(poseFor(d.face,d.yaw))})));
   }
   function restore(dice){
     cancel();
@@ -979,14 +1073,16 @@
     if(!castEntries.length)throw new TypeError('A recording needs at least one die.');
     const recording=run(castEntries,{...options,previous,seats:defaults},true);
     recording.previous=previous.map(({seat,value})=>({seat,value}));
+    recording.windupMs=options.windup===false?0:windupDuration(castEntries);
+    recording.beforeCast=previous.filter(d=>Array.isArray(d.q)).map(d=>({...d,q:[...d.q]}));
     return recording;
   }
   const quiet=()=>typeof document==='undefined'||document.hidden||globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
   function playRecorded(recording,options={}) {
     cancel();
-    const {frames,previous,...result}=recording;
+    const {frames,previous,beforeCast,...result}=recording;
     const cues=result.launches.map(l=>({seat:l.seat,time:l.delay})).sort((a,b)=>a.time-b.time);
-    return play(frames,result,previous,cues,{...options,startedAt:options.startedAt??Date.now()});
+    return play(frames,result,previous,cues,{...options,startedAt:options.startedAt??Date.now()},beforeCast);
   }
   function throwDice(entries,options={}) {
     cancel();entries=cleanEntries(entries);
@@ -994,10 +1090,11 @@
     const fast=quiet()||!canvas;
     const previous=read();
     const {frames,...result}=run(entries,{...options,seats:options.seats??seats,previous},!fast);
+    result.windupMs=fast?0:windupDuration(entries);
     const cues=fast?[]:entryCues(frames,entries,result.seats);
     return play(frames,result,previous,cues,options);
   }
-  function play(frames,result,previous,cues,options){
+  function play(frames,result,previous,cues,options,beforeCast){
     const shared=Number.isFinite(options.startedAt);
     const offset=shared?Date.now()-options.startedAt:0;
     const complete=()=>{
@@ -1005,15 +1102,19 @@
       finalMarks=result.changed.map(seat=>({seat,from:previous.find(d=>d.seat===seat).value,to:result.values[seat]}));
       lastThrow=result;updateLabel();render(rest);return {...result,cancelled:false};
     };
-    if(quiet()||!canvas||offset>=result.time*1000)return Promise.resolve(complete());
+    // Older recordings begin with the flight and have no windup field.
+    const windupMs=result.windupMs??0;
+    if(quiet()||!canvas||offset>=windupMs+result.time*1000)return Promise.resolve(complete());
     const startTime=shared?0:cues[0].time;
     const show=makeShow(frames,result,previous);
+    const windup={launches:result.launches,order:result.seats,seats:result.launches.map(l=>l.seat),progress:0};
+    const held=beforeCast?.length?beforeCast:lastFrame.dice;
     canvas.setAttribute('aria-label','骰子正在同盘投掷');
     return new Promise(resolve=>{
-      let raf,timer,nextEvent=0,nextCue=0;
+      let raf,timer,nextEvent=0,nextCue=0,windupStarted=false;
       const start=performance.now()-offset;
       // The solve already includes a stable resting interval after the last turn.
-      const duration=(result.time-startTime)*1000;
+      const duration=windupMs+(result.time-startTime)*1000;
       function done(cancelled=false) {
         if(playback!==done)return;
         playback=null;cancelAnimationFrame(raf);clearTimeout(timer);
@@ -1022,8 +1123,19 @@
       }
       function tick(now) {
         if(playback!==done)return;
-        const elapsed=Math.max(0,now-start),time=Math.min(result.time,startTime+elapsed/1000);
+        const elapsed=now-start;
         if(quiet()){done();return;}
+        if(elapsed<windupMs){
+          if(!windupStarted&&elapsed>=0){
+            windupStarted=true;
+            if(elapsed<100)options.onWindup?.(windup.seats,windupMs-elapsed);
+            if(playback!==done)return;
+          }
+          windup.progress=Math.max(0,elapsed/windupMs);
+          render(held,null,0,windup);
+          raf=requestAnimationFrame(tick);return;
+        }
+        const time=Math.min(result.time,startTime+(elapsed-windupMs)/1000);
         render(poseAt(frames,time),show,time);
         while(nextCue<cues.length&&cues[nextCue].time<=time){
           const cue=cues[nextCue++];

@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101c26">
+<title>一攻之差 · 日月星</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="puzzle.css">
+</head>
+<body class="puzzle-page">
+<header class="puzzle-mast"><div><span id="seal" aria-hidden="true"></span><b>日月星</b></div><nav aria-label="牌桌菜单"><button id="puzzle-sound" type="button" aria-pressed="true">音效开</button><a href="index.html#characters">返回牌桌</a></nav></header>
+<main class="puzzle-shell">
+  <div class="puzzle-title"><div><p>双视角残局</p><h1>一攻之差</h1></div><nav aria-label="练习视角" id="views"><button data-view="sun" type="button">日位 · 碎甲</button><button data-view="moon" type="button">月位 · 月影</button></nav></div>
+  <div class="puzzle-layout">
+    <section class="puzzle-table" aria-label="共享骰面与三席状态"><canvas id="puzzle-sky" aria-hidden="true"></canvas>
+      <div class="far-seats"><div id="left"></div><div id="right"></div></div>
+      <div class="puzzle-tray"><canvas id="puzzle-dice" role="img" aria-label="日月星骰桌"></canvas></div>
+      <div class="near-seat" id="near"></div>
+    </section>
+    <section class="puzzle-panel" aria-label="残局行动"><p id="stage"></p><div id="play"></div></section>
+  </div>
+  <div class="puzzle-rules"><span>先到 <b>7</b> 光辉获胜</span><span><b>4</b> 黑暗，本席出局</span><span>同攻防值时，守方格挡成功</span></div>
+</main>
+<script src="engine.js"></script><script src="art.js"></script><script src="astral-strikes.js"></script><script src="effects.js"></script><script src="night-sky.js"></script><script src="vendor/cannon-es.js"></script><script src="dice-table.js"></script><script src="puzzle.js"></script>
+</body></html>
+

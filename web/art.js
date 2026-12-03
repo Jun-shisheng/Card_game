@@ -99,6 +99,65 @@
       return rays(74,25,22,12,25,16,brass,.85)+orb(74,25,9)+
         shape('M43 39Q47 38 54 43L65 49 79 48 91 44Q96 43 97 45L88 54 76 61 58 64 49 70 37 58 46 51 37 44Q36 41 39 41L52 49Z',tone,light,1)+
         line('M49 53l12 4 17-3m-11 6 16-5m-39 9 9 5m-13-8 9 5',brass,.85)+star(94,34,4);
+    },
+    orbit(){
+      const band=rotation=>'<ellipse cx="72" cy="33" rx="28" ry="10" transform="rotate('+rotation+' 72 33)" fill="none" stroke="'+brass+'" stroke-width="1.45"/>';
+      return line('M39 61 103 8M34 62l7-2m60-53 8-2',tone,.85)+
+        shape('M68 53h8l1 8 11 4H56l11-4Z',tone,brass,1)+
+        circle(72,33,24,ink,light,1.2)+circle(72,33,21,'none',tone,.8)+
+        band(44)+band(-44)+
+        shape('M72 20 85 33 72 46 59 33Z',brass,light,1)+
+        [[72,27],[78,33],[72,39],[66,33]].map(([x,y])=>circle(x,y,1.65,ink)).join('')+
+        circle(50,48,2.2,light)+circle(91,18,2.2,light);
+    },
+    wane(){
+      return circle(75,26,21,'none',tone,.75)+circle(75,26,17,brass,light,.8)+
+        circle(69,24,16,ink)+line('M80 11q15 7 9 21',light,.72)+
+        shape('M8 69 43 39 50 45 71 20 84 37 91 33 135 69Z',tone,brass,.8)+
+        shape('M71 20 64 40 70 37 66 51 79 43 73 61 95 69 135 69 91 33 84 37Z',ink)+
+        shape('M54 41l17-21-7 20 7-4-8 13 1-9-8 6 4-8Z',light)+
+        line('M18 66 43 44l-8 13 9-7m2 14 13-16m25-9 6 3 2-4 10 11m-10 0 14 16m-3-10 13 10',brass,.75)+
+        line('M31 67h86',tone,.8);
+    },
+    allin(){
+      const chip=(x,y,rx)=>'<g transform="translate('+x+' '+y+')">'+
+        shape('M-'+rx+' 0a'+rx+' 4 0 1 1 '+(2*rx)+' 0v4a'+rx+' 4 0 1 1 -'+(2*rx)+' 0Z',tone,brass,1)+
+        '<ellipse rx="'+rx+'" ry="4" fill="'+ink+'" stroke="'+brass+'" stroke-width=".8"/>'+
+        line('M-11 4v3m7-3v3m8-3v3m7-3v3',light,.85)+'</g>';
+      return line('M41 14l13 18M37 23l12 12M86 11l-1 8M93 10l-4 13',tone,.8)+
+        chip(69,57,24)+chip(69,52,24)+chip(71,47,22)+
+        '<g transform="rotate(18 73 29)">'+
+        shape('M69 22l4 28 5-28Z',light,brass,.85)+shape('M73 50l1-28h4Z',tone)+
+        line('M65 21q8 3 17 0',brass,2.5)+line('M74 9v11',brass,3.3)+
+        line('M72 12l4 1m-4 2 4 1',ink,.8)+circle(74,8,2.8,brass,light,.7)+'</g>'+
+        star(55,49,3.2)+line('M90 53l11-5m-8 8 13-1',tone,.8);
+    },
+    thorn(){
+      return circle(72,37,27,'none',tone,.65)+
+        shape('M43 24l17 13 0-16 12 13 12-17 1 19 18-14-10 29q-21 9-41 0Z',tone,brass,1.2)+
+        shape('M47 31l13 11 5-7 7 6 10-11 2 11 14-11-7 18q-20 7-37 1Z',ink)+
+        line('M44 47Q68 59 99 39M45 38Q68 57 100 47',brass,1.6)+
+        shape('M52 44l-7-9 2 13Zm10 9-1 9 6-8Zm15-5 1-9-5 11Zm11 4 6 7-1-9Zm8-10 6-8-1 8Z',light)+
+        shape('M71 45l4 5-4 6-4-6Z',brass,light,.75)+star(71,16,4,brass);
+    },
+    levy(){
+      return line('M91 4 80 23m-3 5-8 15',brass,1.2)+
+        rays(68,53,14,10,17,12,tone,.85)+star(68,53,11,light)+star(68,53,5,brass)+
+        shape('M61 35 108 14Q97 24 67 38L55 45Z',light,brass,.85)+
+        shape('M60 35 84 7Q82 18 66 36L54 47Z',tone,brass,1)+
+        line('M61 35l-8 11m8-11-14 4',brass,2)+
+        '<g transform="rotate(-29 40 40)"><ellipse cx="40" cy="40" rx="9" ry="5.5" fill="none" stroke="'+brass+'" stroke-width="2.4"/></g>'+
+        '<g transform="rotate(-48 49 52)"><ellipse cx="49" cy="52" rx="8" ry="5" fill="none" stroke="'+brass+'" stroke-width="2.4"/></g>'+
+        circle(63,34,2.4,ink,brass,.9)+star(82,23,3.5,light);
+    },
+    echo(){
+      const waves=line('M42 29q-8 9-4 20m-2-24q-13 13-8 26m71-31q12 6 15 16m-13-23q17 7 23 22',tone,1)+
+        line('M46 33q-5 6-3 12m54-21q7 4 10 11',brass,1.2);
+      return waves+'<g transform="rotate(-12 72 35)">'+circle(72,14,4,'none',brass,1.8)+
+        shape('M49 49Q58 43 58 30Q59 17 72 17Q85 17 86 30Q86 42 96 49L94 53Q72 59 50 53Z',tone,light,1.15)+
+        shape('M72 19Q82 19 83 33Q84 42 90 47l-8 2Q85 43 79 32Q77 21 72 19Z',ink)+
+        '<ellipse cx="72" cy="51" rx="21" ry="4.5" fill="'+ink+'" stroke="'+brass+'" stroke-width="1"/>'+
+        circle(72,53,4.4,brass,light,.8)+line('M62 33q0-7 4-10m-8 21 2-4m0-4 1-2',light,.8)+'</g>';
     }
   };
 

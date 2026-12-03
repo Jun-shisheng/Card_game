@@ -57,10 +57,14 @@
 }
 .sealed-card-back span svg { width:100%;height:100%; }
 .command-body .turn-actions button[aria-disabled="true"] { opacity:.65;cursor:default; }
+.command-body .all-defense-risk {
+  margin:0;padding:6px 9px;border-left:2px solid #c99c62;
+  background:#ba874115;color:#f1d5a2;font:500 13px/1.5 var(--body);
+}
 .turn-heading h2:focus-visible { outline:1px solid var(--gold);outline-offset:3px; }
 @media(prefers-reduced-motion:no-preference){
   .outcome-scores .score-delta:not(:empty) { animation:score-arrives .42s cubic-bezier(.2,.75,.25,1) both; }
-  .outcome-scores .score-ability { animation:ink-reveal .35s ease-out; }
+  .ability-reports .character-mark { animation:ink-reveal .35s ease-out; }
   .lock-progress li[data-locked="true"] .turn-sigil { animation:seal-turns .28s ease-out; }
   .turn-actions button:active:enabled,.command-body .choices button:active:enabled { transform:translateY(1px); }
 }
@@ -76,3 +80,20 @@
   .command-meta { margin-bottom:5px; }
   .command-body .turn-actions .primary,.command-body .turn-actions .secondary { min-height:42px; }
 }
+.fx-turnover {
+  top:69%; padding:7px 15px 9px; border-block:1px solid #b3a17f8c;
+  background:linear-gradient(90deg,transparent,#0d202beF 14%,#101c28f5 85%,transparent);
+  white-space:nowrap; transform:translateY(calc(var(--arrival,0)*6px));
+}
+.fx-turnover > small {font-size:11px;letter-spacing:.08em;color:#ecdfc5}
+.turn-slips,.turn-slip,.turn-slip > div {display:flex;align-items:center;justify-content:center;gap:6px}
+.turn-slips {gap:12px;margin-top:5px}
+.turn-slip {--stamp:#edbd7b}
+.turn-slip[data-role=moon] {--stamp:#a3dce4}
+.turn-slip[data-role=star] {--stamp:#c5b5e5}
+.turn-slip small,.turn-slip b {color:var(--stamp);font:500 12px var(--body,system-ui)}
+.turn-face {width:22px;height:22px;border:1px solid currentColor;border-radius:4px;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:4px;gap:1px;color:var(--stamp);background:#152431}
+.turn-face i {background:currentColor;border-radius:50%}
+.turn-face:first-child {opacity:.64}
+.turn-face:last-child {background:var(--stamp);color:#18242c;animation:turn-die-stamp .34s cubic-bezier(.18,.72,.22,1) both}
+@keyframes turn-die-stamp {from{transform:perspective(90px) rotateX(74deg) translateY(-5px)}to{transform:none}}
